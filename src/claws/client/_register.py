@@ -29,12 +29,4 @@ class Register[ValueType]:
         self, value: ValueType, attr: Attr = Attr.SET
     ) -> bytes:
         assert Access.WO in self.access, "Register does not write permission!"
-
-        return pickle.dumps(
-            {
-                "path": self.path,
-                "attr": attr.value,
-                "args": (value,),
-                "kwargs": {},
-            }
-        )
+        return self.unpacker.pack(self.path, attr, value)
