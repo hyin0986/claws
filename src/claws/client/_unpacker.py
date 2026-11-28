@@ -102,6 +102,11 @@ class UnpackInt:
                 f"Given Integer requires at least {value.bit_length()} bits! "
                 f"register size: {self._size} bits!"
             )
+        if not self._min <= value <= self._max:
+            raise UnpackerError(
+                f"Integer out of range! Expected value within [{self._min}, {self._max}], "
+                f"got {value}!"
+            )
         return _pack_no_conversion(path, attr, value)
 
     def unpack(self, response: bytes) -> int:

@@ -80,7 +80,7 @@ async def write_threshold_trigger(
 async def run() -> None:
     async with AsyncRougeClient(cfg=ZMQClientCfg(host="localhost")) as client:
         threshold = ThresholdTriggerCfg(
-            trigger_threshold=0xffffffff,
+            trigger_threshold=-1,
             release_threshold=254,
             enable_release_threshold=Enabled.ENABLED,
             keep_rearming=Enabled.DISABLED,
