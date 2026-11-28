@@ -2,6 +2,7 @@ import asyncio
 from typing import Any, cast
 import logging
 import pickle
+import time
 
 import numpy as np
 import numpy.typing as npt
@@ -79,16 +80,21 @@ async def write_threshold_trigger(
 
 async def run() -> None:
     async with AsyncRougeClient(cfg=ZMQClientCfg(host="localhost")) as client:
-        threshold = ThresholdTriggerCfg(
-            trigger_threshold=-1,
-            release_threshold=254,
-            enable_release_threshold=Enabled.ENABLED,
-            keep_rearming=Enabled.DISABLED,
-            trigger_direction=TriggerDirection.BELOW,
-        )
-        await write_threshold_trigger(client, threshold)
-        readback = await read_threhsold_trigger(client)
-        assert threshold == readback
+        begin = time.perf_counter()
+        for i in range(1000):
+            threshold = ThresholdTriggerCfg(
+                trigger_threshold=i % 0xff,
+                release_threshold=(i + 1) % 0xff,
+                enable_release_threshold=Enabled.ENABLED if i & 0x1 == 1 else Enabled.DISABLED,
+                keep_rearming=Enabled.DISABLED if i & 0x1 == 1 else Enabled.ENABLED,
+                trigger_direction=TriggerDirection.BELOW if i & 0x1 == 1 else TriggerDirection.ABOVE,
+            )
+            await write_threshold_trigger(client, threshold)
+            readback = await read_threhsold_trigger(client)
+            assert threshold == readback
+        end = time.perf_counter()
+        print("per request [s]: ", end-begin)
+
 
 
 def main():
