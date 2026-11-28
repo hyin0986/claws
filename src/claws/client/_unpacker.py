@@ -100,7 +100,7 @@ class UnpackInt:
         if value.bit_length() > self._size:
             raise UnpackerError(
                 f"Given Integer requires at least {value.bit_length()} bits! "
-                f"Max allowed bits: {self._size}"
+                f"register size: {self._size} bits!"
             )
         return _pack_no_conversion(path, attr, value)
 
