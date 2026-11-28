@@ -45,7 +45,7 @@ def _pack_no_conversion(path: str, attr: Attr, value: object) -> bytes:
         {
             "path": path,
             "attr": attr.value,
-            "args": (value),
+            "args": (value,),
             "kwargs": {},
         }
     )
