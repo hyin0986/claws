@@ -1,46 +1,58 @@
 import asyncio
 from typing import Any, cast
+import logging
+import pickle
 
 import numpy as np
 import numpy.typing as npt
 
-from claws.data._trigger_cfg import ThresholdTriggerCfg
+from claws.data._trigger_cfg import ThresholdTriggerCfg, Enabled, TriggerDirection
+from claws.errors import CLAWSBaseError
 
-from claws.client._redpitaya_registers import ThresholdTriggerRegisters
+from claws.client._redpitaya_registers import ThresholdTriggerRegisters, Register
 from claws.client._zmq_client import AsyncRougeClient, ZMQClientCfg
 
 PREFIX = "claws.Zynq7SoC.Application.AbortTrigs.ThrTrig[0]"
 THRESHOLD_TRIGGER_REGISTERS = ThresholdTriggerRegisters.with_parent_path(PREFIX)
 
+_LOG = logging.getLogger(__name__)
 
-async def read_threhsold_trigger(client: AsyncRougeClient):
-    tasks = [
-        client.get_value(THRESHOLD_TRIGGER_REGISTERS.trigger_threshold),
-        client.get_value(THRESHOLD_TRIGGER_REGISTERS.release_threshold),
-        client.get_value(THRESHOLD_TRIGGER_REGISTERS.enable_release_threshold),
-        client.get_value(THRESHOLD_TRIGGER_REGISTERS.keep_rearming),
-        client.get_value(THRESHOLD_TRIGGER_REGISTERS.trigger_direction),
-    ]
+async def _read_helper[T](client: AsyncRougeClient, register: Register[T]) -> T:
+    return register.unpacker.unpack(await client.get_value(register))
 
-    values = await asyncio.gather(*tasks, return_exceptions=True)
-    for value in values:
-        if isinstance(value, Exception):
-            raise value
 
-    trigger = ThresholdTriggerCfg(
-        trigger_threshold=values[0],
-        release_threshold=values[1],
-        enable_release_threshold=value[2],
-        keep_rearming=value[3],
-        trigger_direction=value[4],
+async def read_threhsold_trigger(client: AsyncRougeClient) -> ThresholdTriggerCfg:
+    _TTR = THRESHOLD_TRIGGER_REGISTERS
+    return ThresholdTriggerCfg(
+        trigger_threshold=await _read_helper(client, _TTR.trigger_threshold),
+        release_threshold=await _read_helper(client, _TTR.release_threshold),
+        enable_release_threshold=await _read_helper(client,_TTR.enable_release_threshold),
+        keep_rearming=await _read_helper(client,_TTR.keep_rearming),
+        trigger_direction=await _read_helper(client,_TTR.trigger_direction),
     )
 
-    print(trigger)
+
+async def _write_helper[T](client: AsyncRougeClient, register: Register[T], value: T):
+    raw = await client.set_value(register, value)
+    response = pickle.loads(raw)
+    return response
+
+
+async def write_threshold_trigger(client: AsyncRougeClient, threshold: ThresholdTriggerCfg) -> None:
+    _TTR = THRESHOLD_TRIGGER_REGISTERS
+    await _write_helper(client, _TTR.trigger_threshold, threshold.trigger_threshold)
+    await _write_helper(client, _TTR.release_threshold, threshold.release_threshold)
+    await _write_helper(client, _TTR.enable_release_threshold, threshold.enable_release_threshold)
+    await _write_helper(client, _TTR.keep_rearming, threshold.keep_rearming)
+    await _write_helper(client, _TTR.trigger_direction, threshold.trigger_direction)
+
+
 
 async def run() -> None:
-
     async with AsyncRougeClient(cfg=ZMQClientCfg(host="10.0.123.100")) as client:
-        await read_threhsold_trigger(client)
+        threshold = ThresholdTriggerCfg(trigger_threshold=255, release_threshold=254,enable_release_threshold=Enabled.ENABLED, keep_rearming=Enabled.DISABLED, trigger_direction=TriggerDirection.ABOVE)
+        await write_threshold_trigger(client, threshold)
+        readback = await read_threhsold_trigger(client)
 
 
 def main():
