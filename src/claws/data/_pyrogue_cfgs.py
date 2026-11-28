@@ -13,13 +13,13 @@ from claws.definitions import (
 )
 
 
-@dataclass(slots=True, frozen=True, kw_only=True)
+@dataclass(slots=True, frozen=True)
 class ZMQCfg:
     host: str = "localhost"
     port: int = ROUGE_DEFAULT_ZMQ_BASE_PORT
 
 
-@dataclass(slots=True, frozen=True, kw_only=True)
+@dataclass(slots=True, frozen=True)
 class ZMQClientCfg(ZMQCfg):
     timeout: timedelta  = timedelta(milliseconds=100)
     binary_protocol: bool = True
