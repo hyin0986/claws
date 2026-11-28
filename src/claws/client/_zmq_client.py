@@ -144,7 +144,6 @@ class AsyncRougeClient:
 
         return response
 
-
     async def set_value[ValueType](
         self, register: Register[ValueType], value: ValueType
     ) -> bytes:

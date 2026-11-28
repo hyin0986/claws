@@ -7,6 +7,7 @@ import numpy.typing as npt
 
 from claws.errors import UnpackerError
 
+
 @unique
 class Access(IntFlag):
     RO = 1
@@ -33,8 +34,7 @@ def _pickle_load[T](response: bytes, expected_type: type[T]) -> T:
 
     if not isinstance(unpacked, expected_type):
         raise UnpackerError(
-            f"Expected {expected_type.__name__}, "
-            f"got {type(unpacked).__name__}"
+            f"Expected {expected_type.__name__}, got {type(unpacked).__name__}"
         )
 
     return unpacked
@@ -42,12 +42,12 @@ def _pickle_load[T](response: bytes, expected_type: type[T]) -> T:
 
 def _pack_no_conversion(path: str, attr: Attr, value: object) -> bytes:
     return pickle.dumps(
-            {
-                "path": path,
-                "attr": attr.value,
-                "args": (value),
-                "kwargs": {},
-            }
+        {
+            "path": path,
+            "attr": attr.value,
+            "args": (value),
+            "kwargs": {},
+        }
     )
 
 
@@ -96,10 +96,12 @@ class UnpackInt:
             else 2 ** (self._size - 1) - 1
         )
 
-
     def pack(self, path: str, attr: Attr, value: int) -> bytes:
         if value.bit_length() > self._size:
-            raise UnpackerError(f"Given Integer requires at least {value.bit_length()} bits! "f"Max allowed bits: {self._size}")
+            raise UnpackerError(
+                f"Given Integer requires at least {value.bit_length()} bits! "
+                f"Max allowed bits: {self._size}"
+            )
         return _pack_no_conversion(path, attr, value)
 
     def unpack(self, response: bytes) -> int:
@@ -130,12 +132,15 @@ class UnpackNumpyArray[T: np.generic]:
 
     def pack(self, path: str, attr: Attr, value: npt.NDArray[T]) -> bytes:
         if value.size != self._expected_size:
-            raise UnpackerError(f"Expected size {self._expected_size}, got: {value.size}!")
+            raise UnpackerError(
+                f"Expected size {self._expected_size}, got: {value.size}!"
+            )
         if value.dtype != self._expected_dtype:
-            raise UnpackerError(f"Expected size '{self._expected_dtype}', got: '{value.dtype}'!")
+            raise UnpackerError(
+                f"Expected size '{self._expected_dtype}', got: '{value.dtype}'!"
+            )
 
         return _pack_no_conversion(path, attr, value)
-
 
     def unpack(self, response: bytes) -> npt.NDArray[T]:
         unpacked = _pickle_load(response, np.ndarray)

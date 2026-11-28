@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from ._unpacker import UnpackProtocol, Attr, Access
 
+
 @dataclass(slots=True, frozen=True)
 class Register[ValueType]:
     access: Access

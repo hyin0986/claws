@@ -73,7 +73,7 @@ def main() -> None:
     root_cfg = RootCfg(timeout=1, name="claws")
 
     root = compose_root(root_cfg=root_cfg, zmq_cfg=zmq_cfg, device_cfg=dev_cfg)
-    args.dump_variables=Path("variables.yml")
+    args.dump_variables = Path("variables.yml")
 
     with root:
         if args.dump_variables is not None:
