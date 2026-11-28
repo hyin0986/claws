@@ -11,7 +11,7 @@ class Register[ValueType]:
     unpacker: UnpackProtocol[ValueType]
     """Converts the value"""
 
-    def generate_get_request(self, attr: Attr = Attr.GET) -> bytes:
+    def generate_get_request(self, attr: Attr = Attr.VALUE) -> bytes:
         assert Access.RO in self.access, (
             "Register does not have read permission!"
         )

@@ -18,6 +18,7 @@ class Access(IntFlag):
 @unique
 class Attr(StrEnum):
     GET = "get"
+    VALUE = "value"
     SET = "set"
 
 
