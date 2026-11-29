@@ -70,7 +70,7 @@ def main() -> None:
         mem_map_port=args.device_mem_port,
         adc_port_map=get_adc_stream_ports(base_port=args.device_adc_base_port),
     )
-    root_cfg = RootCfg(timeout=1, name="claws")
+    root_cfg = RootCfg()
 
     root = compose_root(root_cfg=root_cfg, zmq_cfg=zmq_cfg, device_cfg=dev_cfg)
     args.dump_variables = Path("variables.yml")

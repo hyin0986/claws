@@ -1,21 +1,34 @@
+from os import getenv
+
+from dotenv import load_dotenv
+
+from claws.resources import DEFAULT_DOTENV_PATH
+
+load_dotenv(DEFAULT_DOTENV_PATH, override=False)
+
 ###############################################################################
 # Device Settings
 ###############################################################################
-DEVICE_ADCS = 2
-DEVICE_MEM_MAP_OFFSET = 0x4000_0000
-DEVICE_MAX_BUFFER_SIZE = 2**14
-DEVICE_SAMPLE_RATE_HZ = 125_000_000
+DEVICE_ADCS = int(getenv("DEVICE_ADCS", "2"), 0)
+DEVICE_MEM_MAP_OFFSET = int(getenv("DEVICE_MEM_MAP_OFFSET", "0x40000000"), 0)
+DEVICE_MAX_BUFFER_SIZE = int(getenv("DEVICE_MAX_BUFFER_SIZE", "0x4000"), 0)
+DEVICE_SAMPLE_RATE_HZ = int(getenv("DEVICE_SAMPLE_RATE_HZ", "0x4000"), 0)
 
 ###############################################################################
-# ROGUE Streaming Ports
+# ROGUE ZQM, Streaming Ports and Hosts
 ###############################################################################
-ROGUE_MEM_MAP_PORT = 9000
-ROUGE_ADC_BASE_PORT = 10000
-ROUGE_DEFAULT_ZMQ_BASE_PORT = 9099
+ROGUE_MEM_MAP_PORT = int(getenv("ROGUE_MEM_MAP_PORT", "9000"), 0)
+ROGUE_ADC_BASE_PORT = int(getenv("ROGUE_ADC_BASE_PORT", "10000"), 0)
+ROGUE_DEVICE_HOST = getenv("ROGUE_DEVICE_HOST", "10.0.123.100")
+
+ROGUE_DEFAULT_ZMQ_BASE_PORT = int(
+    getenv("ROGUE_DEFAULT_ZMQ_BASE_PORT", "9099"), 0
+)
+ROGUE_DEFAULT_ZMQ_HOST = getenv("ROGUE_DEFAULT_ZMQ_HOST", "0.0.0.0")
 
 
 def get_adc_stream_ports(
-    base_port: int = ROUGE_ADC_BASE_PORT, adcs: int = DEVICE_ADCS
+    base_port: int = ROGUE_ADC_BASE_PORT, adcs: int = DEVICE_ADCS
 ) -> dict[int, int]:
     return {adc: base_port + 2 * adc for adc in range(adcs)}
 
@@ -23,4 +36,12 @@ def get_adc_stream_ports(
 ###############################################################################
 # Discovery Server
 ###############################################################################
-DISCOVERY_PORT_OFFSET = 3
+DISCOVERY_PORT_OFFSET = int(getenv("DISCOVERY_PORT_OFFSET", "3"))
+
+###############################################################################
+# ZMQ Client REQ and SUB Configuration
+###############################################################################
+ZQM_CLIENT_PREFIX = getenv("ZQM_CLIENT_PREFIX", "claws")
+ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES = int(
+    getenv("ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES", "5")
+)

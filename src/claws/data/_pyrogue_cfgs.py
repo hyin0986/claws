@@ -7,8 +7,10 @@ from claws.definitions import (
     DEVICE_MEM_MAP_OFFSET,
     DEVICE_SAMPLE_RATE_HZ,
     ROGUE_MEM_MAP_PORT,
-    ROUGE_ADC_BASE_PORT,
-    ROUGE_DEFAULT_ZMQ_BASE_PORT,
+    ROGUE_ADC_BASE_PORT,
+    ROGUE_DEFAULT_ZMQ_BASE_PORT,
+    ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES,
+    ZQM_CLIENT_PREFIX,
     get_adc_stream_ports,
 )
 
@@ -16,13 +18,14 @@ from claws.definitions import (
 @dataclass(slots=True, frozen=True)
 class ZMQCfg:
     host: str = "localhost"
-    port: int = ROUGE_DEFAULT_ZMQ_BASE_PORT
+    port: int = ROGUE_DEFAULT_ZMQ_BASE_PORT
 
 
 @dataclass(slots=True, frozen=True)
 class ZMQClientCfg(ZMQCfg):
-    timeout: timedelta  = timedelta(milliseconds=100)
+    timeout: timedelta = timedelta(milliseconds=100)
     binary_protocol: bool = True
+    max_consecutive_failures = ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES
 
     def get_port(self) -> int:
         return self.port + 1 if self.binary_protocol else 0
@@ -35,7 +38,7 @@ class DeviceCfg:
     mem_map_offset: int = DEVICE_MEM_MAP_OFFSET
     adc_port_map: dict[int, int] = field(
         default_factory=lambda: get_adc_stream_ports(
-            ROUGE_ADC_BASE_PORT, DEVICE_ADCS
+            ROGUE_ADC_BASE_PORT, DEVICE_ADCS
         )
     )
     max_buffer_size: int = DEVICE_MAX_BUFFER_SIZE
@@ -44,7 +47,7 @@ class DeviceCfg:
 
 @dataclass(slots=True, frozen=True)
 class RootCfg:
-    name: str | None = ""
+    name: str | None = ZQM_CLIENT_PREFIX
     description: str = ""
     expand: bool = True
     timeout: float = 1.0

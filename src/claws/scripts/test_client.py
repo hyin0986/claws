@@ -5,6 +5,8 @@ import pickle
 import time
 from datetime import timedelta
 
+from softioc import softioc, asyncio_dispatcher
+
 import numpy as np
 import numpy.typing as npt
 
@@ -15,11 +17,11 @@ from claws.data._trigger_cfg import (
 )
 from claws.errors import CLAWSBaseError
 
-from claws.client._redpitaya_registers import (
+from claws.client._device_register import (
     ThresholdTriggerRegisters,
     Register,
 )
-from claws.client._zmq_client import AsyncRougeClient, ZMQClientCfg
+from claws.client._async_rogue_req_client import AsyncRogueREQClient, ZMQClientCfg
 
 PREFIX = "claws.Zynq7SoC.Application.AbortTrigs.ThrTrig[0]"
 THRESHOLD_TRIGGER_REGISTERS = ThresholdTriggerRegisters.with_parent_path(
@@ -30,13 +32,13 @@ _LOG = logging.getLogger(__name__)
 
 
 async def _read_helper[T](
-    client: AsyncRougeClient, register: Register[T]
+    client: AsyncRogueREQClient, register: Register[T]
 ) -> T:
     return register.unpacker.unpack(await client.get_value(register))
 
 
 async def read_threhsold_trigger(
-    client: AsyncRougeClient,
+    client: AsyncRogueREQClient,
 ) -> ThresholdTriggerCfg:
     _TTR = THRESHOLD_TRIGGER_REGISTERS
     return ThresholdTriggerCfg(
@@ -51,7 +53,7 @@ async def read_threhsold_trigger(
 
 
 async def _write_helper[T](
-    client: AsyncRougeClient, register: Register[T], value: T
+    client: AsyncRogueREQClient, register: Register[T], value: T
 ):
     raw = await client.set_value(register, value)
     response = pickle.loads(raw)
@@ -59,7 +61,7 @@ async def _write_helper[T](
 
 
 async def write_threshold_trigger(
-    client: AsyncRougeClient, threshold: ThresholdTriggerCfg
+    client: AsyncRogueREQClient, threshold: ThresholdTriggerCfg
 ) -> None:
     _TTR = THRESHOLD_TRIGGER_REGISTERS
     await _write_helper(
@@ -80,7 +82,7 @@ async def write_threshold_trigger(
 
 
 async def run() -> None:
-    async with AsyncRougeClient(cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500))) as client:
+    async with AsyncRogueREQClient(cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500))) as client:
         begin = time.perf_counter()
         for i in range(1000):
             threshold = ThresholdTriggerCfg(

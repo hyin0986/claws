@@ -1,6 +1,14 @@
 from argparse import ArgumentParser, Namespace
 from typing import Final
 
+from claws.definitions import (
+    ROGUE_DEFAULT_ZMQ_BASE_PORT,
+    ROGUE_DEFAULT_ZMQ_HOST,
+    ROGUE_ADC_BASE_PORT,
+    ROGUE_MEM_MAP_PORT,
+    ROGUE_DEVICE_HOST,
+)
+
 
 class ZMQArgs(Namespace):
     zmq_host: str
@@ -14,9 +22,6 @@ A binary protocol is available over
 [zmq_host]:[zmq_base_port + 1].
 """
 
-_DEFAULT_ZMQ_HOST: Final[str] = "0.0.0.0"
-_DEFAULT_ZMQ_BASE_PORT: Final[int] = 9099
-
 
 def add_zmq_args(parser: ArgumentParser) -> ArgumentParser:
     group = parser.add_argument_group(
@@ -25,14 +30,14 @@ def add_zmq_args(parser: ArgumentParser) -> ArgumentParser:
     group.add_argument(
         "--zmq_host",
         type=str,
-        default=_DEFAULT_ZMQ_HOST,
-        help=f"ZMQ host address, default '{_DEFAULT_ZMQ_HOST}'.",
+        default=ROGUE_DEFAULT_ZMQ_HOST,
+        help=f"ZMQ host address, default '{ROGUE_DEFAULT_ZMQ_HOST}'.",
     )
     group.add_argument(
         "--zmq_base_port",
         type=int,
-        default=_DEFAULT_ZMQ_BASE_PORT,
-        help=f"ZMQ base port, default JSON: {_DEFAULT_ZMQ_BASE_PORT}.",
+        default=ROGUE_DEFAULT_ZMQ_BASE_PORT,
+        help=f"ZMQ base port, default JSON: {ROGUE_DEFAULT_ZMQ_BASE_PORT}.",
     )
     return parser
 
@@ -49,10 +54,6 @@ The two ADC data streams are available at
 [device_host]:[adc_base_port] and [device_host]:[adc_base_port + 2].
 """
 
-_DEFAULT_DEVICE_HOST: Final[str] = "10.0.123.100"
-_DEFAULT_DEVICE_MEM_PORT: Final[int] = 9000
-_DEFAULT_DEVICE_ADC_BASE_PORT: Final[int] = 10000
-
 
 def add_device_args(parser: ArgumentParser) -> ArgumentParser:
     group = parser.add_argument_group(
@@ -60,27 +61,24 @@ def add_device_args(parser: ArgumentParser) -> ArgumentParser:
     )
     group.add_argument(
         "--device_host",
-        default=_DEFAULT_DEVICE_HOST,
-        help=(
-            f"IP address of the RedPitaya, default '{_DEFAULT_DEVICE_HOST}'"
-        ),
+        default=ROGUE_DEVICE_HOST,
+        help=(f"IP address of the RedPitaya, default '{ROGUE_DEVICE_HOST}'."),
     )
     group.add_argument(
         "--device_mem_port",
         type=int,
-        default=_DEFAULT_DEVICE_MEM_PORT,
+        default=ROGUE_MEM_MAP_PORT,
         help=(
-            "AXI register port of RedPitaya, "
-            f"default {_DEFAULT_DEVICE_MEM_PORT}."
+            f"AXI register port of RedPitaya, default {ROGUE_MEM_MAP_PORT}."
         ),
     )
     group.add_argument(
         "--device_adc_base_port",
         type=int,
-        default=_DEFAULT_DEVICE_ADC_BASE_PORT,
+        default=ROGUE_ADC_BASE_PORT,
         help=(
             "AXI stream base port of RedPitaya, "
-            f"default {_DEFAULT_DEVICE_ADC_BASE_PORT}."
+            f"default {ROGUE_ADC_BASE_PORT}."
         ),
     )
     return parser
