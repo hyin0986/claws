@@ -16,15 +16,20 @@ class Access(IntFlag):
 
 
 @unique
-class Attr(StrEnum):
-    GET = "get"
+class Command(StrEnum):
     VALUE = "value"
+    """cashed read"""
+
+    GET = "get"
+    """read from device"""
+
     SET = "set"
+    """write to device"""
 
 
 class UnpackProtocol[ValueType](Protocol):
     def unpack(self, response: bytes) -> ValueType: ...
-    def pack(self, path: str, attr: Attr, value: ValueType) -> bytes: ...
+    def pack(self, path: str, cmd: Command, value: ValueType) -> bytes: ...
 
 
 def _pickle_load[T](response: bytes, expected_type: type[T]) -> T:
@@ -41,11 +46,11 @@ def _pickle_load[T](response: bytes, expected_type: type[T]) -> T:
     return unpacked
 
 
-def _pack_no_conversion(path: str, attr: Attr, value: object) -> bytes:
+def _pack_no_conversion(path: str, cmd: Command, value: object) -> bytes:
     return pickle.dumps(
         {
             "path": path,
-            "attr": attr.value,
+            "attr": cmd.value,
             "args": (value,),
             "kwargs": {},
         }
@@ -58,8 +63,8 @@ class UnpackIntEnum[T: IntEnum]:
     def __init__(self, enum_type: type[T]) -> None:
         self._enum_type = enum_type
 
-    def pack(self, path: str, attr: Attr, value: IntEnum) -> bytes:
-        return _pack_no_conversion(path, attr, value)
+    def pack(self, path: str, cmd: Command, value: IntEnum) -> bytes:
+        return _pack_no_conversion(path, cmd, value)
 
     def unpack(self, response: bytes) -> T:
         unpacked = pickle.loads(response)
@@ -97,7 +102,7 @@ class UnpackInt:
             else 2 ** (self._size - 1) - 1
         )
 
-    def pack(self, path: str, attr: Attr, value: int) -> bytes:
+    def pack(self, path: str, cmd: Command, value: int) -> bytes:
         if value.bit_length() > self._size:
             raise UnpackerError(
                 f"Given Integer requires at least {value.bit_length()} bits! "
@@ -108,7 +113,7 @@ class UnpackInt:
                 f"Integer out of range! Expected value within [{self._min}, {self._max}], "
                 f"got {value}!"
             )
-        return _pack_no_conversion(path, attr, value)
+        return _pack_no_conversion(path, cmd, value)
 
     def unpack(self, response: bytes) -> int:
         unpacked = _pickle_load(response, int)
@@ -136,7 +141,7 @@ class UnpackNumpyArray[T: np.generic]:
         self._expected_dtype = np.dtype(expected_dtype)
         self._expected_size = expected_size
 
-    def pack(self, path: str, attr: Attr, value: npt.NDArray[T]) -> bytes:
+    def pack(self, path: str, cmd: Command, value: npt.NDArray[T]) -> bytes:
         if value.size != self._expected_size:
             raise UnpackerError(
                 f"Expected size {self._expected_size}, got: {value.size}!"
@@ -146,7 +151,7 @@ class UnpackNumpyArray[T: np.generic]:
                 f"Expected size '{self._expected_dtype}', got: '{value.dtype}'!"
             )
 
-        return _pack_no_conversion(path, attr, value)
+        return _pack_no_conversion(path, cmd, value)
 
     def unpack(self, response: bytes) -> npt.NDArray[T]:
         unpacked = _pickle_load(response, np.ndarray)
@@ -168,8 +173,8 @@ class UnpackNumpyArray[T: np.generic]:
 class UnpackReadWriteRequest:
     __slots___ = []
 
-    def pack(self, path: str, attr: Attr, value: bool) -> bytes:
-        return _pack_no_conversion(path, attr, value)
+    def pack(self, path: str, cmd: Command, value: bool) -> bytes:
+        return _pack_no_conversion(path, cmd, value)
 
     def unpack(self, response: bytes) -> bool:
         unpacked = pickle.loads(response)
