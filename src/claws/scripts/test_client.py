@@ -1,6 +1,5 @@
 import asyncio
 import logging
-import pickle
 import time
 from datetime import timedelta
 
@@ -12,21 +11,20 @@ from claws.client._async_rogue_sub_client import (
     AsyncRogueSUBClient,
     SubScriptionStatus,
 )
+from claws.client._device import Device
 from claws.client._device_register import (
     TimeOverThresholdTriggerRegisters,
 )
 from claws.data._trigger_cfg import (
+    Enabled,
     ThresholdTriggerCfg,
     TimeOverThresholdTriggerCfg,
-    Enabled,
     TriggerDirection,
 )
 
-from claws.client._device import Device
-
 PREFIX = "claws.Zynq7SoC.Application.AbortTrigs.TotTrig[0]"
-THRESHOLD_TRIGGER_REGISTERS = TimeOverThresholdTriggerRegisters.with_parent_path(
-    PREFIX
+THRESHOLD_TRIGGER_REGISTERS = (
+    TimeOverThresholdTriggerRegisters.with_parent_path(PREFIX)
 )
 
 _LOG = logging.getLogger(__name__)
@@ -72,13 +70,16 @@ async def run() -> None:
                 else TriggerDirection.ABOVE,
             )
             await device.set_threshold_trigger(adc=(i & 0x1), cfg=threshold)
+            await asyncio.sleep(0.2)
             readback = await device.get_threshold_trigger(adc=(i & 0x1))
             assert threshold == readback
 
             time_over_threshold = TimeOverThresholdTriggerCfg(
                 trigger_threshold=10 + (i % 0xFF),
                 release_threshold=(i + 1) % 0xFF,
-                enable_release_threshold=Enabled.ENABLED,
+                enable_release_threshold=Enabled.ENABLED
+                if i & 0x1 == 1
+                else Enabled.DISABLED,
                 keep_rearming=Enabled.DISABLED
                 if i & 0x1 == 1
                 else Enabled.ENABLED,
@@ -89,6 +90,7 @@ async def run() -> None:
             await device.set_time_over_threshold_trigger(
                 adc=(i & 0x1), cfg=time_over_threshold
             )
+            await asyncio.sleep(0.2)
             readback = await device.get_time_over_threshold_trigger(
                 adc=(i & 0x1)
             )
