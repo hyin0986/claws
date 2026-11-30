@@ -21,7 +21,12 @@ from claws.client._device_register import (
     ThresholdTriggerRegisters,
     Register,
 )
-from claws.client._async_rogue_req_client import AsyncRogueREQClient, ZMQClientCfg
+from claws.client._async_rogue_req_client import (
+    AsyncRogueREQClient,
+    ZMQClientCfg,
+)
+from claws.client._async_rogue_sub_client import AsyncRogueSUBClient, SubScriptionStatus
+
 
 PREFIX = "claws.Zynq7SoC.Application.AbortTrigs.ThrTrig[0]"
 THRESHOLD_TRIGGER_REGISTERS = ThresholdTriggerRegisters.with_parent_path(
@@ -37,7 +42,7 @@ async def _read_helper[T](
     return register.unpacker.unpack(await client.get_value(register))
 
 
-async def read_threhsold_trigger(
+async def read_threshold_trigger(
     client: AsyncRogueREQClient,
 ) -> ThresholdTriggerCfg:
     _TTR = THRESHOLD_TRIGGER_REGISTERS
@@ -81,22 +86,45 @@ async def write_threshold_trigger(
     )
 
 
+class PrintSubscription:
+    async def update(self, value: int):
+        print("value:", value)
+
+    async def update_status(self, status: SubScriptionStatus):
+        print("status:", status)
+
+
 async def run() -> None:
-    async with AsyncRogueREQClient(cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500))) as client:
+    subs = {
+        THRESHOLD_TRIGGER_REGISTERS.release_threshold : PrintSubscription(),
+        THRESHOLD_TRIGGER_REGISTERS.trigger_threshold : PrintSubscription(),
+    }
+
+
+    async with AsyncRogueREQClient(
+        cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500))
+    ) as client, AsyncRogueSUBClient(cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500)), subs=subs):
         begin = time.perf_counter()
         for i in range(1000):
             threshold = ThresholdTriggerCfg(
-                trigger_threshold=10+(i % 0xff),
-                release_threshold=(i + 1) % 0xff,
-                enable_release_threshold=Enabled.ENABLED if i & 0x1 == 1 else Enabled.DISABLED,
-                keep_rearming=Enabled.DISABLED if i & 0x1 == 1 else Enabled.ENABLED,
-                trigger_direction=TriggerDirection.BELOW if i & 0x1 == 1 else TriggerDirection.ABOVE,
+                trigger_threshold=10 + (i % 0xFF),
+                release_threshold=(i + 1) % 0xFF,
+                enable_release_threshold=Enabled.ENABLED
+                if i & 0x1 == 1
+                else Enabled.DISABLED,
+                keep_rearming=Enabled.DISABLED
+                if i & 0x1 == 1
+                else Enabled.ENABLED,
+                trigger_direction=TriggerDirection.BELOW
+                if i & 0x1 == 1
+                else TriggerDirection.ABOVE,
             )
             await write_threshold_trigger(client, threshold)
-            readback = await read_threhsold_trigger(client)
+            readback = await read_threshold_trigger(client)
             assert threshold == readback
         end = time.perf_counter()
-        print("per request [s]: ", (end-begin)/1000.)
+        print("per request [s]: ", (end - begin) / 1000.0)
+
 
 def main():
     asyncio.run(run())

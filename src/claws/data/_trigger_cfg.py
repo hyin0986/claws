@@ -14,6 +14,7 @@ class Enabled(IntEnum):
     ENABLED = 1
     """boolean flag st to true"""
 
+
 @unique
 class TriggerDirection(IntEnum):
     """Trigger direction"""
