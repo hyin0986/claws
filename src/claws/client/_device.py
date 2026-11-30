@@ -1,5 +1,5 @@
 from types import TracebackType
-from typing import Final
+from typing import Final, Self
 
 from claws.definitions import DEVICE_ADCS
 from claws.data._pyrogue_cfgs import ZMQClientCfg
@@ -18,7 +18,7 @@ class Device:
     def __init__(self, _client: AsyncRogueREQClient):
         self._client = _client
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> Self:
         await self.connect()
         return self
 

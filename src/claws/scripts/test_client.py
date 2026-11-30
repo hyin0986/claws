@@ -24,7 +24,10 @@ from claws.client._async_rogue_req_client import (
     AsyncRogueREQClient,
     ZMQClientCfg,
 )
-from claws.client._async_rogue_sub_client import AsyncRogueSUBClient, SubScriptionStatus
+from claws.client._async_rogue_sub_client import (
+    AsyncRogueSUBClient,
+    SubScriptionStatus,
+)
 
 
 PREFIX = "claws.Zynq7SoC.Application.AbortTrigs.ThrTrig[0]"
@@ -95,14 +98,18 @@ class PrintSubscription:
 
 async def run() -> None:
     subs = {
-        THRESHOLD_TRIGGER_REGISTERS.release_threshold : PrintSubscription(),
-        THRESHOLD_TRIGGER_REGISTERS.trigger_threshold : PrintSubscription(),
+        THRESHOLD_TRIGGER_REGISTERS.release_threshold: PrintSubscription(),
+        THRESHOLD_TRIGGER_REGISTERS.trigger_threshold: PrintSubscription(),
     }
 
-
-    async with AsyncRogueREQClient(
-        cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500))
-    ) as client, AsyncRogueSUBClient(cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500)), subs=subs):
+    async with (
+        AsyncRogueREQClient(
+            cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500))
+        ) as client,
+        AsyncRogueSUBClient(
+            cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500)), subs=subs
+        ),
+    ):
         begin = time.perf_counter()
         for i in range(1000):
             threshold = ThresholdTriggerCfg(

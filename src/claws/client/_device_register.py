@@ -9,12 +9,13 @@ from typing import Final
 
 from claws.data._trigger_cfg import Enabled, TriggerDirection
 
-from ._register import Access, Register
+from ._register import Register
 from ._unpacker import (
     UnpackProtocol,
     UnpackInt,
     UnpackIntEnum,
     UnpackReadWriteRequest,
+    Access
 )
 
 ###############################################################################

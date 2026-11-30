@@ -1,5 +1,6 @@
 from typing import Protocol
 from enum import IntEnum
+from dataclasses import dataclass
 
 
 class SubScriptionStatus(IntEnum):
@@ -8,7 +9,16 @@ class SubScriptionStatus(IntEnum):
     ERROR = 2
 
 
+@dataclass(slots=True, frozen=True)
+class SubResponse[T]:
+    value: T
+    valueDisp: str
+    disp: str
+    status: str
+    severity: str
+
+
 class SubscriptionProtocol[ValueType](Protocol):
-    async def update(self, value: ValueType) -> None: ...
+    async def update(self, value: SubResponse[ValueType]) -> None: ...
 
     async def update_status(self, status: SubScriptionStatus) -> None: ...

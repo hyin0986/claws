@@ -7,7 +7,7 @@ Receives asynchronous variable updates from a PyRogue server.
 import asyncio
 from logging import getLogger
 from types import TracebackType
-from typing import Self
+from typing import Any, Self, cast
 
 import zmq
 import zmq.asyncio
@@ -16,7 +16,11 @@ from claws.data._pyrogue_cfgs import ZMQClientCfg
 from claws.errors import AsyncRougeSUBError
 
 from ._register import Register
-from ._subscription_protocol import SubscriptionProtocol, SubScriptionStatus
+from ._subscription_protocol import (
+    SubscriptionProtocol,
+    SubScriptionStatus,
+    SubResponse,
+)
 
 _LOG = getLogger(__name__)
 
@@ -47,28 +51,37 @@ def _create_sub_socket(
     return sock
 
 
-class AsyncRogueSUBClient[T]:
+class AsyncRogueSUBClient:
     """Asynchronous PyRogue ZeroMQ subscription client.
 
     Receives published register updates and dispatches them to
     their corresponding subscriptions.
 
+    Supports heterogeneous register types within a single client.
+
     Parameters
     ----------
     cfg : ZMQClientCfg
         Client connection configuration.
-    subs : dict[Register[T], SubscriptionProtocol[T]]
+    subs : dict[Register[Any], SubscriptionProtocol[Any]]
         Register-to-subscription mapping.
     """
 
     def __init__(
         self,
         cfg: ZMQClientCfg,
-        subs: dict[Register[T], SubscriptionProtocol[T]],
+        subs: dict[
+            Register[Any],
+            SubscriptionProtocol[Any],
+        ],
     ) -> None:
         self._cfg = cfg
 
-        self._subscriptions = {reg.path: sub for reg, sub in subs.items()}
+        # Erase individual subscription types at the dispatch boundary.
+        self._subscriptions: dict[str, SubscriptionProtocol[object]] = {
+            reg.path: cast(SubscriptionProtocol[object], sub)
+            for reg, sub in subs.items()
+        }
 
         self._context = zmq.asyncio.Context.instance()
         self._sub_socket: zmq.asyncio.Socket | None = None
@@ -107,15 +120,6 @@ class AsyncRogueSUBClient[T]:
         _exc_tb: TracebackType | None,
     ) -> bool:
         """Close the client when leaving an asynchronous context.
-
-        Parameters
-        ----------
-        _exc_type : type[BaseException] | None
-            Exception type, if raised.
-        _exc_val : BaseException | None
-            Exception instance, if raised.
-        _exc_tb : TracebackType | None
-            Exception traceback, if raised.
 
         Returns
         -------
@@ -156,34 +160,71 @@ class AsyncRogueSUBClient[T]:
 
         return self
 
+    async def _spawn_tasks(
+        self,
+        updates: dict[str, SubResponse[object]],
+    ) -> None:
+        """Dispatch register updates to their subscriptions.
+
+        Parameters
+        ----------
+        updates : dict[str, SubResponse[object]]
+            Received register updates indexed by register path.
+        """
+        async with asyncio.TaskGroup() as tg:
+            for path, value in updates.items():
+                callback = self._subscriptions.get(path)
+
+                if callback is None:
+                    continue
+
+                try:
+                    response = SubResponse(
+                        value=value.value,
+                        valueDisp=value.valueDisp,
+                        disp=value.disp,
+                        status=value.status,
+                        severity=value.severity,
+                    )
+                except Exception:
+                    _LOG.exception(
+                        "Failed to convert SUB response: %s!",
+                        value,
+                    )
+                    continue
+
+                tg.create_task(
+                    self._update_subscription(path, response, callback)
+                )
+
+    async def _event_loop(self) -> None:
+        """Receive and dispatch published register updates."""
+        assert self._sub_socket is not None
+
+        while not self._closed:
+            updates = await self._sub_socket.recv_pyobj()
+
+            if not isinstance(updates, dict):
+                _LOG.warning(
+                    "Unexpected SUB message type: %s",
+                    type(updates).__name__,
+                )
+                continue
+
+            self._is_connected = True
+
+            await self._spawn_tasks(
+                cast(dict[str, SubResponse[object]], updates)
+            )
+
     async def _listen(self) -> None:
         """Receive and dispatch published register updates.
-
-        Decodes incoming messages and concurrently dispatches their
-        register values to the corresponding subscriptions.
 
         The listener runs until the client is closed or a fatal
         socket or processing error occurs.
         """
-        assert self._sub_socket is not None
-
         try:
-            while not self._closed:
-                updates = await self._sub_socket.recv_pyobj()
-
-                if not isinstance(updates, dict):
-                    _LOG.warning(
-                        "Unexpected SUB message type: %s",
-                        type(updates).__name__,
-                    )
-                    continue
-
-                self._is_connected = True
-
-                async with asyncio.TaskGroup() as tg:
-                    for path, value in updates.items():
-                        tg.create_task(self._update_subscription(path, value.value))
-
+            await self._event_loop()
         except asyncio.CancelledError:
             raise
         except zmq.ZMQError:
@@ -194,36 +235,44 @@ class AsyncRogueSUBClient[T]:
             _LOG.exception("Unexpected SUB listener failure")
             self._is_connected = False
 
-    async def _update_subscription(self, path: str, value: T) -> None:
+    async def _update_subscription(
+        self,
+        path: str,
+        value: SubResponse[object],
+        callback: SubscriptionProtocol[object],
+    ) -> None:
         """Update a register subscription.
 
         Parameters
         ----------
         path : str
             Full register path.
-        value : T
-            Received register value.
+        value : SubResponse[object]
+            Received register response.
+        callback : SubscriptionProtocol[object]
+            Subscription receiving the update.
 
         Notes
         -----
         Updates the subscription status to CONNECTED on success
-        or ERROR if a CLAWSBaseError occurs.
+        or ERROR if an ``Exception`` occurs.
         """
-        sub = self._subscriptions.get(path, None)
-        if sub is None:
-            return
-
         try:
-            await sub.update(value)
-            await sub.update_status(SubScriptionStatus.CONNECTED)
+            await callback.update(value)
+            await callback.update_status(SubScriptionStatus.CONNECTED)
+        except asyncio.CancelledError:
+            raise
         except Exception:
-            _LOG.exception(f"Failed to update '{path}' with value '{value}'!")
-            await sub.update_status(SubScriptionStatus.ERROR)
+            _LOG.exception(
+                "Failed to update '%s' with value '%s'!",
+                path,
+                value,
+            )
+            await callback.update_status(SubScriptionStatus.ERROR)
 
     async def close(self) -> None:
         """Stop the listener and close the SUB socket.
 
-        Cancels the background listener task and closes the socket.
         The client cannot be reconnected after closing.
         """
         async with self._lock:

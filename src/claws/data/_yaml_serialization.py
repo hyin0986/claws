@@ -21,7 +21,7 @@ _PRESET: Final[int] = 2
 _TYPE_TAG_PREFIX: Final[str] = "!claws"
 
 
-def _type_tag_generator(cls: type):
+def _type_tag_generator(cls: type) -> str:
     """Generates a custom type tag in the yaml file.
 
     The type tag consist of:
@@ -44,7 +44,7 @@ def _type_tag_generator(cls: type):
 
 
 def _represent_numpy_array(
-    dumper: "CLAWSCSafeDumper", data: npt.NDArray
+    dumper: "CLAWSCSafeDumper", data: npt.NDArray[np.generic]
 ) -> yaml.MappingNode:
     """Represents numpy NDArray as yaml entry.
 
@@ -75,7 +75,7 @@ def _represent_numpy_array(
 
 def _construct_numpy_array(
     loader: "CLAWSCSafeLoader", node: yaml.MappingNode
-) -> npt.NDArray:
+) -> npt.NDArray[np.generic]:
     """Defines how the numpy array is constructed from a yaml entry.
 
     Parameters
@@ -170,13 +170,13 @@ CONSTRUCTOR_MAP: Final[
 """Mapping custom yaml construction based on the given type."""
 
 
-def _register_representer(dumper: type["CLAWSCSafeDumper"]):
+def _register_representer(dumper: type["CLAWSCSafeDumper"]) -> None:
     """helper function to register the dumpers"""
     for data_type, rep in REPRESENTER_MAP.items():
         dumper.add_representer(data_type, rep)
 
 
-def _register_constructor(loader: type["CLAWSCSafeLoader"]):
+def _register_constructor(loader: type["CLAWSCSafeLoader"]) -> None:
     """helper function to construct diamond types from yaml"""
     for data_type, constructor in CONSTRUCTOR_MAP.items():
         loader.add_constructor(_type_tag_generator(data_type), constructor)
