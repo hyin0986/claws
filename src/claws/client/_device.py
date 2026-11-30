@@ -99,6 +99,7 @@ async def _read_time_over_threshold_trigger(
     return TimeOverThresholdTriggerCfg(
         trigger_threshold=threshold.trigger_threshold,
         release_threshold=threshold.release_threshold,
+        enable_release_threshold=threshold.enable_release_threshold,
         keep_rearming=threshold.keep_rearming,
         trigger_direction=threshold.trigger_direction,
         duration_threshold=duration_threshold,
