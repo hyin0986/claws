@@ -5,7 +5,6 @@ import pickle
 import time
 from datetime import timedelta
 
-from softioc import softioc, asyncio_dispatcher
 
 import numpy as np
 import numpy.typing as npt

@@ -42,7 +42,7 @@ def _create_sub_socket(
     sock = context.socket(zmq.SUB)
     sock.setsockopt(zmq.LINGER, 0)
     sock.setsockopt(zmq.SUBSCRIBE, b"")
-    sock.connect(f"tcp://{cfg.host}:{cfg.get_port()}")
+    sock.connect(f"tcp://{cfg.host}:{cfg.port}")
 
     return sock
 
@@ -182,7 +182,7 @@ class AsyncRogueSUBClient[T]:
 
                 async with asyncio.TaskGroup() as tg:
                     for path, value in updates.items():
-                        tg.create_task(self._update_subscription(path, value))
+                        tg.create_task(self._update_subscription(path, value.value))
 
         except asyncio.CancelledError:
             raise
