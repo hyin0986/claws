@@ -163,7 +163,7 @@ class Device:
 
     async def get_threshold_trigger(self, adc: int) -> ThresholdTriggerCfg:
         adcs = len(self._trigger_registers.thresholds)
-        assert 0 >= adc > adcs, (
+        assert 0 <= adc < adcs, (
             f"ADC number of out range! {adc} not in [0, {adcs - 1}]!"
         )
         return await _read_threshold_trigger(
@@ -174,7 +174,7 @@ class Device:
         self, adc: int, cfg: ThresholdTriggerCfg
     ) -> None:
         adcs = len(self._trigger_registers.thresholds)
-        assert 0 >= adc > adcs, (
+        assert 0 <= adc < adcs, (
             f"ADC number of out range! {adc} not in [0, {adcs - 1}]!"
         )
         return await _write_threshold_trigger(
@@ -185,7 +185,7 @@ class Device:
         self, adc: int
     ) -> TimeOverThresholdTriggerCfg:
         adcs = len(self._trigger_registers.time_over_thresholds)
-        assert 0 >= adc > adcs, (
+        assert 0 <= adc < adcs, (
             f"ADC number of out range! {adc} not in [0, {adcs - 1}]!"
         )
 
@@ -197,7 +197,7 @@ class Device:
         self, adc: int, cfg: TimeOverThresholdTriggerCfg
     ):
         adcs = len(self._trigger_registers.time_over_thresholds)
-        assert 0 >= adc > adcs, (
+        assert 0 <= adc < adcs, (
             f"ADC number of out range! {adc} not in [0, {adcs - 1}]!"
         )
         return await _write_time_over_threshold_trigger(
