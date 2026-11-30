@@ -58,6 +58,9 @@ async def _write_helper[T](
     raw = await client.set_value(register, value)
     response = pickle.loads(raw)
 
+    if response is None:
+        return 
+
     if isinstance(Exception, response):
         raise AsyncRougeClientError(
             "Server execution error on write!"
