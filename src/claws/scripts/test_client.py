@@ -13,7 +13,7 @@ from claws.client._async_rogue_sub_client import (
     SubScriptionStatus,
 )
 from claws.client._device_register import (
-    ThresholdTriggerRegisters,
+    TimeOverThresholdTriggerRegisters,
 )
 from claws.data._trigger_cfg import (
     ThresholdTriggerCfg,
@@ -24,8 +24,8 @@ from claws.data._trigger_cfg import (
 
 from claws.client._device import Device
 
-PREFIX = "claws.Zynq7SoC.Application.AbortTrigs.ThrTrig[0]"
-THRESHOLD_TRIGGER_REGISTERS = ThresholdTriggerRegisters.with_parent_path(
+PREFIX = "claws.Zynq7SoC.Application.AbortTrigs.TotTrig[0]"
+THRESHOLD_TRIGGER_REGISTERS = TimeOverThresholdTriggerRegisters.with_parent_path(
     PREFIX
 )
 
@@ -42,8 +42,7 @@ class PrintSubscription:
 
 async def run() -> None:
     subs = {
-        THRESHOLD_TRIGGER_REGISTERS.release_threshold: PrintSubscription(),
-        THRESHOLD_TRIGGER_REGISTERS.trigger_threshold: PrintSubscription(),
+        THRESHOLD_TRIGGER_REGISTERS.enable_release_threshold: PrintSubscription(),
     }
 
     async with (
@@ -79,9 +78,7 @@ async def run() -> None:
             time_over_threshold = TimeOverThresholdTriggerCfg(
                 trigger_threshold=10 + (i % 0xFF),
                 release_threshold=(i + 1) % 0xFF,
-                enable_release_threshold=Enabled.ENABLED
-                if i & 0x1 == 1
-                else Enabled.DISABLED,
+                enable_release_threshold=Enabled.ENABLED,
                 keep_rearming=Enabled.DISABLED
                 if i & 0x1 == 1
                 else Enabled.ENABLED,
@@ -95,6 +92,9 @@ async def run() -> None:
             readback = await device.get_time_over_threshold_trigger(
                 adc=(i & 0x1)
             )
+            print("adc", (i & 0x1))
+            print(time_over_threshold)
+            print(readback)
             assert time_over_threshold == readback
 
         end = time.perf_counter()
