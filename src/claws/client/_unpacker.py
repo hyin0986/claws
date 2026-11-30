@@ -218,7 +218,7 @@ class UnpackIntEnum[T: IntEnum]:
 class UnpackInt:
     """Unpacker for signed or unsigned integers of a specified bit width."""
 
-    __slots__ = ["_size", "_unsigned", "_min", "_max"]
+    __slots__ = ["_max", "_min", "_size", "_unsigned"]
 
     def __init__(self, unsigned: bool = True, bits: int = 32):
         """Initialize the integer unpacker.

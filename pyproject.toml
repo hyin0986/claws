@@ -10,17 +10,18 @@ name = "claws"
 authors = [{ name = "claws", email = "/dev/null@belle2.org" }]
 license = "MIT"
 dynamic = ["version"]
-dependencies = ["python-dotenv"]
+dependencies = ["python-dotenv", "pyyaml"]
 
 
 [tool.setuptools]
-package-dir = {"" = "src", "abort_trigger_daq_rpty_stmlb125_14" = "external/kek-abort-daq/firmware/python/abort_trigger_daq_rpty_stmlb125_14", "axi_soc_7000_core" = "external/kek-abort-daq/firmware/submodules/axi-soc-7000-core/python/axi_soc_7000_core"}
+package-dir = { "" = "src", "abort_trigger_daq_rpty_stmlb125_14" = "external/kek-abort-daq/firmware/python/abort_trigger_daq_rpty_stmlb125_14" }
+"axi_soc_7000_core" = "external/kek-abort-daq/firmware/submodules/axi-soc-7000-core/python/axi_soc_7000_core"
 packages = ["claws", "abort_trigger_daq_rpty_stmlb125_14", "axi_soc_7000_core"]
 
 
 [project.scripts]
-claws_server="claws.scripts.zmq_server:main"
-claws_pydm="claws.scripts.pydm_gui:main"
+claws_server = "claws.scripts.zmq_server:main"
+claws_pydm = "claws.scripts.pydm_gui:main"
 
 
 [tool.setuptools.package-data]
@@ -42,6 +43,7 @@ dev = [
     "ruff",
     "build",
     "scipy-stubs",
+    "types-PyYAML",
 ]
 
 [tool.ruff]
@@ -64,11 +66,25 @@ docstring-code-line-length = "dynamic"
 [tool.mypy]
 python_version = "3.12"
 show_error_codes = true
-exclude = [".venv", "test", "doc", "check", "data", "hw_test", "public"]
+exclude = [
+    ".venv",
+    "test",
+    "doc",
+    "check",
+    "data",
+    "hw_test",
+    "public",
+    "external",
+]
 
 [[tool.mypy.overrides]]
 ignore_missing_imports = true
-module = ["epics.*"]
+module = [
+    "rogue.*",
+    "pyrogue.*",
+    "abort_trigger_daq_rpty_stmlb125_14.*",
+    "axi_soc_7000_core.*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["test"]

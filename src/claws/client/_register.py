@@ -7,7 +7,7 @@ and serialization of register requests.
 import pickle
 from dataclasses import dataclass
 
-from ._unpacker import UnpackProtocol, Command, Access
+from ._unpacker import Access, Command, UnpackProtocol
 
 
 @dataclass(slots=True, frozen=True)

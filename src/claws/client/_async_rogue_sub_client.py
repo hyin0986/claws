@@ -1,4 +1,3 @@
-
 """Asynchronous PyRogue ZeroMQ SUB client.
 
 Receives asynchronous variable updates from a PyRogue server.
@@ -17,9 +16,9 @@ from claws.errors import AsyncRougeSUBError
 
 from ._register import Register
 from ._subscription_protocol import (
+    SubResponse,
     SubscriptionProtocol,
     SubScriptionStatus,
-    SubResponse,
 )
 
 _LOG = getLogger(__name__)
@@ -186,7 +185,7 @@ class AsyncRogueSUBClient:
                         status=value.status,
                         severity=value.severity,
                     )
-                except Exception:
+                except Exception:  # noqa: BLE001
                     _LOG.exception(
                         "Failed to convert SUB response: %s!",
                         value,
@@ -231,7 +230,7 @@ class AsyncRogueSUBClient:
             if not self._closed:
                 _LOG.exception("SUB socket failed")
                 self._is_connected = False
-        except Exception:
+        except Exception:  # noqa: BLE001
             _LOG.exception("Unexpected SUB listener failure")
             self._is_connected = False
 
@@ -262,7 +261,7 @@ class AsyncRogueSUBClient:
             await callback.update_status(SubScriptionStatus.CONNECTED)
         except asyncio.CancelledError:
             raise
-        except Exception:
+        except Exception:  # noqa: BLE001
             _LOG.exception(
                 "Failed to update '%s' with value '%s'!",
                 path,

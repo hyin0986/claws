@@ -1,6 +1,6 @@
-from typing import Protocol
-from enum import IntEnum
 from dataclasses import dataclass
+from enum import IntEnum
+from typing import Protocol
 
 
 class SubScriptionStatus(IntEnum):

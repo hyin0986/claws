@@ -4,18 +4,18 @@ Defines register configurations for device read/write control, threshold
 triggers, and time-over-threshold triggers.
 """
 
-from dataclasses import dataclass, replace, fields
+from dataclasses import dataclass, fields, replace
 from typing import Final
 
 from claws.data._trigger_cfg import Enabled, TriggerDirection
 
 from ._register import Register
 from ._unpacker import (
-    UnpackProtocol,
+    Access,
     UnpackInt,
     UnpackIntEnum,
+    UnpackProtocol,
     UnpackReadWriteRequest,
-    Access
 )
 
 ###############################################################################
@@ -203,7 +203,7 @@ class ThresholdTriggerRegisters(ReadWriteDeviceRegister):
 # Time-over-threshold trigger registers
 ###############################################################################
 
-TRIGGER_OVERTHRESHOLD_DURATION: Final[Register[int]] = Register(
+TRIGGER_OVER_THRESHOLD_DURATION: Final[Register[int]] = Register(
     access=Access.RW,
     path="TotCountTrig",
     unpacker=_UNPACK_UINT32,
@@ -218,7 +218,7 @@ class TimeOverThresholdTriggerRegisters(ThresholdTriggerRegisters):
     Extends threshold trigger configuration with a duration threshold.
     """
 
-    duration_threshold: Register[int] = TRIGGER_OVERTHRESHOLD_DURATION
+    duration_threshold: Register[int] = TRIGGER_OVER_THRESHOLD_DURATION
     """Required duration above the trigger threshold."""
 
     @staticmethod
@@ -238,6 +238,73 @@ class TimeOverThresholdTriggerRegisters(ThresholdTriggerRegisters):
         registers = TimeOverThresholdTriggerRegisters()
 
         return TimeOverThresholdTriggerRegisters(
+            **{
+                field.name: replace(
+                    register := getattr(registers, field.name),
+                    path=f"{parent}.{register.path}"
+                    if parent
+                    else register.path,
+                )
+                for field in fields(registers)
+            }
+        )
+
+
+###############################################################################
+# Trigger Control Registers
+###############################################################################
+
+ENABLE_THRESHOLD_REGISTER: Register[Enabled] = Register(
+    access=Access.RW,
+    path="ThrEn",
+    unpacker=_UNPACK_ENABLED_ENUM,
+)
+
+ENABLE_TIME_OVER_THRESHOLD_REGISTER: Register[Enabled] = Register(
+    access=Access.RW,
+    path="TotEn",
+    unpacker=_UNPACK_ENABLED_ENUM,
+)
+
+ENABLE_CHANNEL_0: Register[Enabled] = Register(
+    access=Access.RW,
+    path="Ch0En",
+    unpacker=_UNPACK_ENABLED_ENUM,
+)
+
+ENABLE_CHANNEL_1: Register[Enabled] = Register(
+    access=Access.RW,
+    path="Ch1En",
+    unpacker=_UNPACK_ENABLED_ENUM,
+)
+
+
+@dataclass(slots=True, frozen=True)
+class TriggerControlRegisters(ReadWriteDeviceRegister):
+    enable_threshold: Register[Enabled] = ENABLE_THRESHOLD_REGISTER
+    enable_time_over_threshold: Register[Enabled] = (
+        ENABLE_TIME_OVER_THRESHOLD_REGISTER
+    )
+    enable_channel_0: Register[Enabled] = ENABLE_CHANNEL_0
+    enable_channel_1: Register[Enabled] = ENABLE_CHANNEL_1
+
+    @staticmethod
+    def with_parent_path(parent: str) -> "TriggerControlRegisters":
+        """Create register definitions with a parent device path.
+
+        Parameters
+        ----------
+        parent : str
+            Parent path in the PyRogue device tree.
+
+        Returns
+        -------
+        TriggerControlRegisters
+            Register definitions with prefixed paths.
+        """
+        registers = TriggerControlRegisters()
+
+        return TriggerControlRegisters(
             **{
                 field.name: replace(
                     register := getattr(registers, field.name),

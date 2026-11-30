@@ -1,7 +1,7 @@
 """Trigger Configurations"""
 
-from enum import IntEnum, unique
 from dataclasses import dataclass
+from enum import IntEnum, unique
 
 
 @unique
@@ -47,8 +47,8 @@ class ThresholdTriggerCfg:
 
 
 @dataclass(slots=True, frozen=True)
-class DurationOverThresholdTriggerCfg(ThresholdTriggerCfg):
-    """Extends the :class:`~TresholdTrigger` with a duration over threshold."""
+class TimeOverThresholdTriggerCfg(ThresholdTriggerCfg):
+    """Extends the :class:`~ThresholdTrigger` with a duration over threshold."""
 
     duration_threshold: int = 0
     """Duration over threshold in clock cycles"""

@@ -2,11 +2,11 @@ from argparse import ArgumentParser, Namespace
 from typing import Final
 
 from claws.definitions import (
+    ROGUE_ADC_BASE_PORT,
     ROGUE_DEFAULT_ZMQ_BASE_PORT,
     ROGUE_DEFAULT_ZMQ_HOST,
-    ROGUE_ADC_BASE_PORT,
-    ROGUE_MEM_MAP_PORT,
     ROGUE_DEVICE_HOST,
+    ROGUE_MEM_MAP_PORT,
 )
 
 
