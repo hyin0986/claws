@@ -52,3 +52,11 @@ class TimeOverThresholdTriggerCfg(ThresholdTriggerCfg):
 
     duration_threshold: int = 0
     """Duration over threshold in clock cycles"""
+
+
+@dataclass(slots=True, frozen=True)
+class TriggerControlCfg:
+    enable_threshold: Enabled = Enabled.ENABLED
+    enable_time_over_threshold: Enabled = Enabled.ENABLED
+    enable_channel_0: Enabled = Enabled.ENABLED
+    enable_channel_1: Enabled = Enabled.ENABLED

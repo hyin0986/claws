@@ -12,6 +12,7 @@ from claws.client._register import Register
 from claws.data._trigger_cfg import (
     ThresholdTriggerCfg,
     TimeOverThresholdTriggerCfg,
+    TriggerControlCfg,
 )
 from claws.errors import AsyncRougeClientError
 
@@ -59,7 +60,7 @@ async def _write_helper[T](
     response = pickle.loads(raw)
 
     if response is None:
-        return 
+        return
 
     if isinstance(Exception, response):
         raise AsyncRougeClientError(
@@ -106,6 +107,25 @@ async def _read_time_over_threshold_trigger(
     )
 
 
+async def _read_trigger_control(
+    client: AsyncRogueREQClient, registers: TriggerControlRegisters
+) -> TriggerControlCfg:
+    return TriggerControlCfg(
+        enable_threshold=await _read_helper(
+            client, registers.enable_threshold
+        ),
+        enable_time_over_threshold=await _read_helper(
+            client, registers.enable_time_over_threshold
+        ),
+        enable_channel_0=await _read_helper(
+            client, registers.enable_channel_0
+        ),
+        enable_channel_1=await _read_helper(
+            client, registers.enable_channel_1
+        ),
+    )
+
+
 async def _write_threshold_trigger(
     client: AsyncRogueREQClient,
     registers: ThresholdTriggerRegisters | TimeOverThresholdTriggerRegisters,
@@ -141,6 +161,33 @@ async def _write_time_over_threshold_trigger(
     )
 
 
+async def _write_trigger_control(
+    client: AsyncRogueREQClient,
+    registers: TriggerControlRegisters,
+    cfg: TriggerControlCfg,
+) -> None:
+    await _write_helper(
+        client, registers.enable_threshold, cfg.enable_threshold
+    )
+    await _write_helper(
+        client,
+        registers.enable_time_over_threshold,
+        cfg.enable_time_over_threshold,
+    )
+    await _write_helper(
+        client, registers.enable_channel_0, cfg.enable_channel_0
+    )
+    await _write_helper(
+        client, registers.enable_channel_1, cfg.enable_channel_1
+    )
+
+
+def _assert_adc_in_range(adc: int, adcs: int) -> None:
+    assert 0 <= adc < adcs, (
+        f"ADC number of out range! {adc} not in [0, {adcs - 1}]!"
+    )
+
+
 class Device:
     def __init__(self, prefix: str, client: AsyncRogueREQClient):
         self._client: AsyncRogueREQClient = client
@@ -167,9 +214,7 @@ class Device:
 
     async def get_threshold_trigger(self, adc: int) -> ThresholdTriggerCfg:
         adcs = len(self._trigger_registers.thresholds)
-        assert 0 <= adc < adcs, (
-            f"ADC number of out range! {adc} not in [0, {adcs - 1}]!"
-        )
+        _assert_adc_in_range(adc, adcs)
         return await _read_threshold_trigger(
             self._client, self._trigger_registers.thresholds[adc]
         )
@@ -178,9 +223,7 @@ class Device:
         self, adc: int, cfg: ThresholdTriggerCfg
     ) -> None:
         adcs = len(self._trigger_registers.thresholds)
-        assert 0 <= adc < adcs, (
-            f"ADC number of out range! {adc} not in [0, {adcs - 1}]!"
-        )
+        _assert_adc_in_range(adc, adcs)
         return await _write_threshold_trigger(
             self._client, self._trigger_registers.thresholds[adc], cfg
         )
@@ -189,9 +232,7 @@ class Device:
         self, adc: int
     ) -> TimeOverThresholdTriggerCfg:
         adcs = len(self._trigger_registers.time_over_thresholds)
-        assert 0 <= adc < adcs, (
-            f"ADC number of out range! {adc} not in [0, {adcs - 1}]!"
-        )
+        _assert_adc_in_range(adc, adcs)
 
         return await _read_time_over_threshold_trigger(
             self._client, self._trigger_registers.time_over_thresholds[adc]
@@ -199,13 +240,22 @@ class Device:
 
     async def set_time_over_threshold_trigger(
         self, adc: int, cfg: TimeOverThresholdTriggerCfg
-    ):
+    ) -> None:
         adcs = len(self._trigger_registers.time_over_thresholds)
-        assert 0 <= adc < adcs, (
-            f"ADC number of out range! {adc} not in [0, {adcs - 1}]!"
-        )
+        _assert_adc_in_range(adc, adcs)
         return await _write_time_over_threshold_trigger(
             self._client,
             self._trigger_registers.time_over_thresholds[adc],
             cfg,
+        )
+
+    async def get_trigger_control(self) -> TriggerControlCfg:
+        return await _read_trigger_control(
+            self._client,
+            self._trigger_registers.control,
+        )
+
+    async def set_trigger_control(self, cfg: TriggerControlCfg) -> None:
+        return await _write_trigger_control(
+            self._client, self._trigger_registers.control, cfg
         )
