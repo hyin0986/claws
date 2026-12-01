@@ -62,7 +62,9 @@ def discover_device_tree(
 ) -> Nodes:
     """Serialize a PyRogue node into a JSON-compatible dictionary."""
     variables = root.variableList
-    vars = (var for var in variables if var.enum is None and var.ndType is None)
+    vars = (
+        var for var in variables if var.enum is None and var.ndType is None
+    )
     enum_vars = (var for var in variables if var.enum is not None)
     array_vars = (var for var in variables if var.ndType is not None)
     return Nodes(
@@ -184,10 +186,7 @@ class DiscoveryServerContext:
         """Thread entry point."""
 
         try:
-            self._server.run(
-                self._context,
-                self._stop_event,
-            )
+            self._server.run(self._context, self._stop_event)
         except zmq.ZMQError as exc:
             raise DiscoveryServerError("Run Breaking Error.") from exc
 
@@ -208,7 +207,9 @@ class DiscoveryServerContext:
         if self._exception is not None:
             exc = self._exception
             self._exception = None
-            raise RuntimeError("Discovery server terminated unexpectedly") from exc
+            raise RuntimeError(
+                "Discovery server terminated unexpectedly"
+            ) from exc
 
     @property
     def is_running(self) -> bool:

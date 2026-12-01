@@ -220,7 +220,13 @@ class UnpackInt:
 
     __slots__ = ["_max", "_min", "_size", "_unsigned"]
 
-    def __init__(self, unsigned: bool = True, bits: int = 32):
+    def __init__(
+        self,
+        unsigned: bool = True,
+        bits: int = 32,
+        lower: int | None = None,
+        upper: int | None = None,
+    ):
         """Initialize the integer unpacker.
 
         Parameters
@@ -229,13 +235,32 @@ class UnpackInt:
             Whether the integer is unsigned.
         bits : int, default=32
             Integer bit width.
+        lower: int | None, default = None
+            min value, if None generates the min int value depending on unsigned flag
+        upper: int | None, default = None
+            max value, if None generates the max int value depending on unsigned flag
         """
         self._unsigned = unsigned
         self._size = bits
+
         self._min = 0 if self._unsigned else -(2 ** (self._size - 1))
         self._max = (
             2**self._size - 1 if self._unsigned else 2 ** (self._size - 1) - 1
         )
+
+        if lower is not None:
+            assert self._min <= lower, (
+                f"'lower' ({hex(lower)}) is not represenable with {self._size} bit"
+                f" {'unsigned' if self._unsigned else 'signed'} integer!"
+            )
+            self._min = lower
+
+        if upper is not None:
+            assert self._max >= lower, (
+                f"'upper' ({hex(upper)}) is not represenable with {self._size} bit"
+                f" {'unsigned' if self._unsigned else 'signed'} integer!"
+            )
+            self._max = upper
 
     def pack(self, path: str, cmd: Command, value: int) -> bytes:
         """Validate and serialize an integer write request.

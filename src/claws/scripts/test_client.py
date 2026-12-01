@@ -13,7 +13,8 @@ from claws.client._async_rogue_sub_client import (
 )
 from claws.client._device import Device
 from claws.client._device_register import (
-    ThresholdTriggerRegisters, TimeOverThresholdTriggerRegisters
+    ThresholdTriggerRegisters,
+    TimeOverThresholdTriggerRegisters,
 )
 from claws.data._trigger_cfg import (
     Enabled,
