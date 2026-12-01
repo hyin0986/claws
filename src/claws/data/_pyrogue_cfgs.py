@@ -23,7 +23,7 @@ class ZMQCfg:
 
 @dataclass(slots=True, frozen=True)
 class ZMQClientCfg(ZMQCfg):
-    timeout: timedelta = timedelta(milliseconds=100)
+    timeout: timedelta = timedelta(seconds=5)
     binary_protocol: bool = True
     max_consecutive_failures = ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES
 

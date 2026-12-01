@@ -51,7 +51,7 @@ async def run() -> None:
     device = Device(
         prefix="claws",
         client=AsyncRogueREQClient(
-            cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500))
+            cfg=ZMQClientCfg(timeout=timedelta(milliseconds=1000))
         ),
     )
     enable_cfg_writes = EnableWriteAccess()
@@ -67,12 +67,13 @@ async def run() -> None:
         **adc_1_threshold_pvs.to_sub(trigger_regs.thresholds[1]),
     }
     sub_client = AsyncRogueSUBClient(
-        cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500)),
+        cfg=ZMQClientCfg(timeout=timedelta(milliseconds=1000)),
         subs=subs,
     )
 
     builder.LoadDatabase()
     softioc.iocInit(dispatcher)
+    softioc.dbl()
 
     async with device, sub_client:
         while True:
@@ -92,7 +93,7 @@ async def run() -> None:
                     else TriggerDirection.ABOVE,
                 )
                 await device.set_threshold_trigger(adc=0, cfg=threshold)
-                await asyncio.sleep(1)
+                await asyncio.sleep(3)
 
             end = time.perf_counter()
             print("per request [s]: ", (end - begin) / 1000.0)

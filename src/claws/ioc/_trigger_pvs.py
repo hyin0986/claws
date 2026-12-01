@@ -33,6 +33,7 @@ class SubIntEnum[T: IntEnum]:
     _com_error: bool = False
 
     async def update(self, response: SubResponse[int | str | T]) -> None:
+        print("response:", response)
         if self._com_error:
             self.pv.set(
                 response.value, severity=alarm.NO_ALARM, alarm=alarm.NO_ALARM
@@ -42,6 +43,7 @@ class SubIntEnum[T: IntEnum]:
             self.pv.set(response.value)
 
     async def update_status(self, status: SubStatus) -> None:
+        print("status:", status)
         if status == SubStatus.CONNECTED:
             return
 
@@ -74,6 +76,7 @@ class SubInt:
         self._com_error = False
 
     async def update_status(self, status: SubStatus) -> None:
+        print("fuck", status)
         if status == SubStatus.CONNECTED:
             return
 

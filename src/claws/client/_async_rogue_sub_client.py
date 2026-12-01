@@ -192,9 +192,9 @@ class AsyncRogueSUBClient:
                     )
                     continue
 
-                tg.create_task(
-                    self._update_subscription(path, response, callback)
-                )
+               
+                await self._update_subscription(path, response, callback)
+                
 
     async def _event_loop(self) -> None:
         """Receive and dispatch published register updates."""
@@ -211,7 +211,6 @@ class AsyncRogueSUBClient:
                 continue
 
             self._is_connected = True
-
             await self._spawn_tasks(
                 cast(dict[str, SubResponse[object]], updates)
             )
