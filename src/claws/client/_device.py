@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from types import TracebackType
 from typing import Final, Self
 
-from claws.client._device_register import (
+from claws.client._device_cfg_registers import (
     ThresholdTriggerRegisters,
     TimeOverThresholdTriggerRegisters,
     TriggerControlRegisters,
@@ -266,3 +266,7 @@ class Device:
         return await _write_trigger_control(
             self._client, self._trigger_registers.control, cfg
         )
+
+    @property
+    def trigger_registers(self) -> TriggerRegisters:
+        return self._trigger_registers

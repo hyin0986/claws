@@ -3,7 +3,7 @@ from enum import IntEnum
 from typing import Protocol
 
 
-class SubScriptionStatus(IntEnum):
+class SubStatus(IntEnum):
     CONNECTED = 0
     DISCONNECTED = 1
     ERROR = 2
@@ -19,6 +19,6 @@ class SubResponse[T]:
 
 
 class SubscriptionProtocol[ValueType](Protocol):
-    async def update(self, value: SubResponse[ValueType]) -> None: ...
+    async def update(self, response: SubResponse[ValueType]) -> None: ...
 
-    async def update_status(self, status: SubScriptionStatus) -> None: ...
+    async def update_status(self, status: SubStatus) -> None: ...

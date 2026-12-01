@@ -12,7 +12,7 @@ from claws.client._async_rogue_sub_client import (
     SubScriptionStatus,
 )
 from claws.client._device import Device
-from claws.client._device_register import (
+from claws.client._device_cfg_registers import (
     ThresholdTriggerRegisters,
     TimeOverThresholdTriggerRegisters,
 )
@@ -22,6 +22,9 @@ from claws.data._trigger_cfg import (
     TimeOverThresholdTriggerCfg,
     TriggerDirection,
 )
+from claws.ioc._trigger_pvs import ThresholdTriggerPVs
+from softioc import softioc, builder, asyncio_dispatcher
+
 
 PREFIX = "claws.Zynq7SoC.Application.AbortTrigs.TotTrig[0]"
 THRESHOLD_TRIGGER_REGISTERS = (
@@ -40,69 +43,57 @@ class PrintSubscription:
 
 
 async def run() -> None:
-    subs = {
-        THRESHOLD_TRIGGER_REGISTERS.enable_release_threshold: PrintSubscription(),
-    }
+    loop = asyncio.get_running_loop()
+    dispatcher = asyncio_dispatcher.AsyncioDispatcher(loop=loop)
+    builder.SetDeviceName("claws")
 
-    async with (
-        Device(
-            prefix="claws",
-            client=AsyncRogueREQClient(
-                cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500))
-            ),
-        ) as device,
-        AsyncRogueSUBClient(
-            cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500)), subs=subs
+    device = Device(
+        prefix="claws",
+        client=AsyncRogueREQClient(
+            cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500))
         ),
-    ):
-        begin = time.perf_counter()
-        for i in range(100):
-            # threshold = ThresholdTriggerCfg(
-            #     trigger_threshold=10 + (i % 0xFF),
-            #     release_threshold=(i + 1) % 0xFF,
-            #     enable_release_threshold=Enabled.ENABLED
-            #     if i & 0x1 == 1
-            #     else Enabled.DISABLED,
-            #     keep_rearming=Enabled.DISABLED
-            #     if i & 0x1 == 1
-            #     else Enabled.ENABLED,
-            #     trigger_direction=TriggerDirection.BELOW
-            #     if i & 0x1 == 1
-            #     else TriggerDirection.ABOVE,
-            # )
-            # await device.set_threshold_trigger(adc=0, cfg=threshold)
-            # readback = await device.get_threshold_trigger(adc=0)
-            # assert threshold == readback
+    )
+    adc_0_threshold_pvs = ThresholdTriggerPVs.with_prefix(
+        "CLAWS:D7:CFG:ADC-0:Trigger:Threshold"
+    )
+    adc_1_threshold_pvs = ThresholdTriggerPVs.with_prefix(
+        "CLAWS:D7:CFG:ADC-1:Trigger:Threshold"
+    )
+    trigger_regs = device.trigger_registers
+    subs = {
+        **adc_0_threshold_pvs.to_sub(trigger_regs.thresholds[0]),
+        **adc_1_threshold_pvs.to_sub(trigger_regs.thresholds[1]),
+    }
+    sub_client = AsyncRogueSUBClient(
+        cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500)),
+        subs=subs,
+    )
 
-            time_over_threshold = TimeOverThresholdTriggerCfg(
-                trigger_threshold=10 + (i % 0xFF),
-                release_threshold=(i + 1) % 0xFF,
-                enable_release_threshold=Enabled.ENABLED
-                if i & 0x1 == 1
-                else Enabled.DISABLED,
-                keep_rearming=Enabled.DISABLED
-                if i & 0x1 == 1
-                else Enabled.ENABLED,
-                trigger_direction=TriggerDirection.BELOW
-                if i & 0x1 == 1
-                else TriggerDirection.ABOVE,
-            )
-            await device.set_time_over_threshold_trigger(
-                adc=0, cfg=time_over_threshold
-            )
-            # await device.set_time_over_threshold_trigger(
-            #                 adc=0, cfg=time_over_threshold
-            #             )
-            # readback = await device.get_time_over_threshold_trigger(
-            #     adc=0
-            # )
-            # print("adc", (i & 0x1))
-            print(time_over_threshold)
-            # print(readback)
-            # assert time_over_threshold == readback
+    builder.LoadDatabase()
+    softioc.iocInit(dispatcher)
 
-        end = time.perf_counter()
-        print("per request [s]: ", (end - begin) / 1000.0)
+    async with device, sub_client:
+        while True:
+            begin = time.perf_counter()
+            for i in range(100):
+                threshold = ThresholdTriggerCfg(
+                    trigger_threshold=10 + (i % 0xFF),
+                    release_threshold=(i + 1) % 0xFF,
+                    enable_release_threshold=Enabled.ENABLED
+                    if i & 0x1 == 1
+                    else Enabled.DISABLED,
+                    keep_rearming=Enabled.DISABLED
+                    if i & 0x1 == 1
+                    else Enabled.ENABLED,
+                    trigger_direction=TriggerDirection.BELOW
+                    if i & 0x1 == 1
+                    else TriggerDirection.ABOVE,
+                )
+                await device.set_threshold_trigger(adc=0, cfg=threshold)
+                await asyncio.sleep(1)
+
+            end = time.perf_counter()
+            print("per request [s]: ", (end - begin) / 1000.0)
 
 
 def main():

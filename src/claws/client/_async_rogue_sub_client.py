@@ -18,7 +18,7 @@ from ._register import Register
 from ._subscription_protocol import (
     SubResponse,
     SubscriptionProtocol,
-    SubScriptionStatus,
+    SubStatus,
 )
 
 _LOG = getLogger(__name__)
@@ -258,7 +258,6 @@ class AsyncRogueSUBClient:
         """
         try:
             await callback.update(value)
-            await callback.update_status(SubScriptionStatus.CONNECTED)
         except asyncio.CancelledError:
             raise
         except Exception:  # noqa: BLE001
@@ -267,7 +266,7 @@ class AsyncRogueSUBClient:
                 path,
                 value,
             )
-            await callback.update_status(SubScriptionStatus.ERROR)
+            await callback.update_status(SubStatus.ERROR)
 
     async def close(self) -> None:
         """Stop the listener and close the SUB socket.
