@@ -39,6 +39,9 @@ class ThresholdTriggerCfg:
     enable_release_threshold: Enabled = Enabled.ENABLED
     """Enable release threshold (hysteresis)"""
 
+    arm: Enabled = Enabled.ENABLED
+    """Arm the trigger"""
+
     keep_rearming: Enabled = Enabled.ENABLED
     """Rearm the trigger"""
 

@@ -130,6 +130,13 @@ ENABLE_RELEASE_THRESHOLD_REGISTER: Final[Register[Enabled]] = Register(
 )
 """Register enabling or disabling the release threshold."""
 
+ARM_REGISTER: Final[Register[Enabled]] = Register(
+    access=Access.RW,
+    path="Arm",
+    unpacker=_UNPACK_ENABLED_ENUM,
+)
+"""Register enabling the trigger manually"""
+
 KEEP_ARMING_REGISTER: Final[Register[Enabled]] = Register(
     access=Access.RW,
     path="KeepArm",
@@ -163,6 +170,9 @@ class ThresholdTriggerRegisters(ReadWriteDeviceRegister):
         ENABLE_RELEASE_THRESHOLD_REGISTER
     )
     """Enable or disable the release threshold."""
+
+    arm: Register[Enabled] = ARM_REGISTER
+    """manually arming the trigger"""
 
     keep_rearming: Register[Enabled] = KEEP_ARMING_REGISTER
     """Enable or disable automatic trigger re-arming."""
@@ -266,16 +276,22 @@ ENABLE_TIME_OVER_THRESHOLD_REGISTER: Register[Enabled] = Register(
     unpacker=_UNPACK_ENABLED_ENUM,
 )
 
-ENABLE_CHANNEL_0: Register[Enabled] = Register(
+ENABLE_CHANNEL_0_REGISTER: Register[Enabled] = Register(
     access=Access.RW,
     path="Ch0En",
     unpacker=_UNPACK_ENABLED_ENUM,
 )
 
-ENABLE_CHANNEL_1: Register[Enabled] = Register(
+ENABLE_CHANNEL_1_REGISTER: Register[Enabled] = Register(
     access=Access.RW,
     path="Ch1En",
     unpacker=_UNPACK_ENABLED_ENUM,
+)
+
+TRIGGER_DELAY_REGISTER: Register[int] = Register(
+    access=Access.RW,
+    path="TrigDly",
+    unpacker=_UNPACK_UINT32,
 )
 
 
@@ -285,8 +301,10 @@ class TriggerControlRegisters(ReadWriteDeviceRegister):
     enable_time_over_threshold: Register[Enabled] = (
         ENABLE_TIME_OVER_THRESHOLD_REGISTER
     )
-    enable_channel_0: Register[Enabled] = ENABLE_CHANNEL_0
-    enable_channel_1: Register[Enabled] = ENABLE_CHANNEL_1
+    enable_channel_0: Register[Enabled] = ENABLE_CHANNEL_0_REGISTER
+    enable_channel_1: Register[Enabled] = ENABLE_CHANNEL_1_REGISTER
+
+    # trigger_delay: Register[int] = TRIGGER_DELAY_REGISTER
 
     @staticmethod
     def with_parent_path(parent: str) -> "TriggerControlRegisters":

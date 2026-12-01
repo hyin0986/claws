@@ -186,10 +186,7 @@ class DiscoveryServerContext:
         """Thread entry point."""
 
         try:
-            self._server.run(
-                self._context,
-                self._stop_event,
-            )
+            self._server.run(self._context, self._stop_event)
         except zmq.ZMQError as exc:
             raise DiscoveryServerError("Run Breaking Error.") from exc
 

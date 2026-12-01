@@ -82,6 +82,7 @@ async def _read_threshold_trigger(
         enable_release_threshold=await _read_helper(
             client, registers.enable_release_threshold
         ),
+        arm=await _read_helper(client, registers.arm),
         keep_rearming=await _read_helper(client, registers.keep_rearming),
         trigger_direction=await _read_helper(
             client, registers.trigger_direction
@@ -102,6 +103,7 @@ async def _read_time_over_threshold_trigger(
         release_threshold=threshold.release_threshold,
         enable_release_threshold=threshold.enable_release_threshold,
         keep_rearming=threshold.keep_rearming,
+        arm=threshold.arm,
         trigger_direction=threshold.trigger_direction,
         duration_threshold=duration_threshold,
     )
@@ -141,6 +143,11 @@ async def _write_threshold_trigger(
         client,
         registers.enable_release_threshold,
         threshold.enable_release_threshold,
+    )
+    await _write_helper(
+        client,
+        registers.arm,
+        threshold.arm,
     )
     await _write_helper(
         client, registers.keep_rearming, threshold.keep_rearming

@@ -47,7 +47,7 @@ dev = [
 ]
 
 [tool.ruff]
-exclude = [".git", ".mypy_cache", ".ruff_cache", ".venv"]
+exclude = [".git", ".mypy_cache", ".ruff_cache", ".venv", "external"]
 line-length = 79
 indent-width = 4
 
