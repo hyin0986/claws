@@ -1,5 +1,6 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import IntEnum
+from threading import Event
 
 from softioc import alarm, builder
 from softioc.device import ProcessDeviceSupportOut
@@ -86,15 +87,20 @@ class SubInt:
 
 @dataclass(slots=True)
 class EnableWrites:
-    _write_enabled = True
+    _writes_enabled: Event = field(
+        default_factory=Event,
+        init=False,
+        repr=False,
+    )
 
-    def _validate_write(
-        self, _pv: ProcessDeviceSupportOut, _value: int | IntEnum
-    ) -> bool:
-        return self._write_enabled
+    def enable_writes(self, enabled: bool) -> None:
+        if enabled:
+            self._writes_enabled.set()
+        else:
+            self._writes_enabled.clear()
 
-    def enable_write(self, enabled: bool) -> None:
-        self._write_enabled = enabled
+    def _validate_write(self, record, value) -> bool:
+        return self._writes_enabled.is_set()
 
 
 @dataclass(slots=True)
@@ -123,11 +129,11 @@ class ThresholdTriggerPVs(EnableWrites):
                 MDEL=0,
                 LOPR=0,
                 HOPR=0xFFFF,
-                validate=cls._validate_write,
+                validate=cls._validate_write
             ),
             enable_release_threshold=builder.mbbOut(
                 f"{prefix}:EnableReleaseThreshold",
-                **enum_fields(Enabled, validate=cls._validate_write),
+                **enum_fields(Enabled), validate=cls._validate_write,
             ),
             arm=builder.mbbOut(
                 f"{prefix}:Arm",

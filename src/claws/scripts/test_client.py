@@ -9,7 +9,7 @@ from claws.client._async_rogue_req_client import (
 )
 from claws.client._async_rogue_sub_client import (
     AsyncRogueSUBClient,
-    SubScriptionStatus,
+    SubStatus,
 )
 from claws.client._device import Device
 from claws.client._device_cfg_registers import (
@@ -38,14 +38,14 @@ class PrintSubscription:
     async def update[T](self, value: T):
         print("value:", value)
 
-    async def update_status(self, status: SubScriptionStatus):
+    async def update_status(self, status: SubStatus):
         print("status:", status)
 
 
 async def run() -> None:
     loop = asyncio.get_running_loop()
     dispatcher = asyncio_dispatcher.AsyncioDispatcher(loop=loop)
-    builder.SetDeviceName("claws")
+    builder.SetDeviceName("CLAWS")
 
     device = Device(
         prefix="claws",
@@ -54,10 +54,10 @@ async def run() -> None:
         ),
     )
     adc_0_threshold_pvs = ThresholdTriggerPVs.with_prefix(
-        "CLAWS:D7:CFG:ADC-0:Trigger:Threshold"
+        ":CFG:ADC-0:TRG:THR"
     )
     adc_1_threshold_pvs = ThresholdTriggerPVs.with_prefix(
-        "CLAWS:D7:CFG:ADC-1:Trigger:Threshold"
+        ":CFG:ADC-1:TRG:THR"
     )
     trigger_regs = device.trigger_registers
     subs = {
