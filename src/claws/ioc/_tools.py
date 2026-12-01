@@ -1,4 +1,6 @@
 from enum import IntEnum
+from threading import Event
+from dataclasses import dataclass, field
 
 _ENUM_FIELDS: tuple[str, ...] = (
     "ZRST",
@@ -34,3 +36,21 @@ def enum_fields(enum_type: type[IntEnum]) -> dict[str, str]:
     )
 
     return {_ENUM_FIELDS[entry.value]: entry.name for entry in entries}
+
+
+@dataclass(slots=True)
+class EnableWriteAccess:
+    _writes_enabled: Event = field(
+        default_factory=Event,
+        init=False,
+        repr=False,
+    )
+
+    def enable_writes(self, enabled: bool) -> None:
+        if enabled:
+            self._writes_enabled.set()
+        else:
+            self._writes_enabled.clear()
+
+    def validate_write(self, record, value) -> bool:
+        return self._writes_enabled.is_set()

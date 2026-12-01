@@ -24,7 +24,7 @@ from claws.data._trigger_cfg import (
     TriggerDirection,
 )
 
-from ._tools import enum_fields
+from ._tools import enum_fields, EnableWriteAccess
 
 
 @dataclass(slots=True)
@@ -34,7 +34,9 @@ class SubIntEnum[T: IntEnum]:
 
     async def update(self, response: SubResponse[int | str | T]) -> None:
         if self._com_error:
-            self.pv.set(response.value, severity=alarm.NO_ALARM, alarm=alarm.NO_ALARM)
+            self.pv.set(
+                response.value, severity=alarm.NO_ALARM, alarm=alarm.NO_ALARM
+            )
             self._com_error = False
         else:
             self.pv.set(response.value)
@@ -45,9 +47,13 @@ class SubIntEnum[T: IntEnum]:
 
         self._com_error = True
         if status == SubStatus.ERROR:
-            self.pv.set_alarm(severity=alarm.INVALID_ALARM, alarm=alarm.COMM_ALARM)
+            self.pv.set_alarm(
+                severity=alarm.INVALID_ALARM, alarm=alarm.COMM_ALARM
+            )
         elif status == SubStatus.DISCONNECTED:
-            self.pv.set_alarm(severity=alarm.INVALID_ALARM, alarm=alarm.TIMEOUT_ALARM)
+            self.pv.set_alarm(
+                severity=alarm.INVALID_ALARM, alarm=alarm.TIMEOUT_ALARM
+            )
 
 
 @dataclass(slots=True)
@@ -86,25 +92,7 @@ class SubInt:
 
 
 @dataclass(slots=True)
-class EnableWrites:
-    _writes_enabled: Event = field(
-        default_factory=Event,
-        init=False,
-        repr=False,
-    )
-
-    def enable_writes(self, enabled: bool) -> None:
-        if enabled:
-            self._writes_enabled.set()
-        else:
-            self._writes_enabled.clear()
-
-    def _validate_write(self, record, value) -> bool:
-        return self._writes_enabled.is_set()
-
-
-@dataclass(slots=True)
-class ThresholdTriggerPVs(EnableWrites):
+class ThresholdTriggerPVs:
     trigger_threshold: ProcessDeviceSupportOut
     release_threshold: ProcessDeviceSupportOut
     enable_release_threshold: ProcessDeviceSupportOut
@@ -113,7 +101,9 @@ class ThresholdTriggerPVs(EnableWrites):
     trigger_direction: ProcessDeviceSupportOut
 
     @classmethod
-    def with_prefix(cls, prefix: str) -> "ThresholdTriggerPVs":
+    def with_prefix(
+        cls, prefix: str, access: EnableWriteAccess | None = None
+    ) -> "ThresholdTriggerPVs":
         return cls(
             trigger_threshold=builder.longOut(
                 f"{prefix}:TriggerThreshold",
@@ -121,7 +111,7 @@ class ThresholdTriggerPVs(EnableWrites):
                 MDEL=0,
                 LOPR=0,
                 HOPR=0xFFFF,
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             release_threshold=builder.longOut(
                 f"{prefix}:ReleaseThreshold",
@@ -129,26 +119,27 @@ class ThresholdTriggerPVs(EnableWrites):
                 MDEL=0,
                 LOPR=0,
                 HOPR=0xFFFF,
-                validate=cls._validate_write
+                validate=access.validate_write if access is not None else None,
             ),
             enable_release_threshold=builder.mbbOut(
                 f"{prefix}:EnableReleaseThreshold",
-                **enum_fields(Enabled), validate=cls._validate_write,
+                **enum_fields(Enabled),
+                validate=access.validate_write if access is not None else None,
             ),
             arm=builder.mbbOut(
                 f"{prefix}:Arm",
                 **enum_fields(Enabled),
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             keep_arming=builder.mbbOut(
                 f"{prefix}:KeepArming",
                 **enum_fields(Enabled),
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             trigger_direction=builder.mbbOut(
                 f"{prefix}:trigger_direction",
                 **enum_fields(TriggerDirection),
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
         )
 
@@ -156,14 +147,18 @@ class ThresholdTriggerPVs(EnableWrites):
         return ThresholdTriggerCfg(
             trigger_threshold=self.trigger_threshold.get(),
             release_threshold=self.release_threshold.get(),
-            enable_release_threshold=Enabled(self.enable_release_threshold.get()),
+            enable_release_threshold=Enabled(
+                self.enable_release_threshold.get()
+            ),
             arm=Enabled(self.arm.get()),
             keep_rearming=Enabled(self.keep_arming.get()),
             trigger_direction=TriggerDirection(self.trigger_direction.get()),
         )
 
     def to_sub(
-        self, registers: ThresholdTriggerRegisters
+        self,
+        registers: ThresholdTriggerRegisters
+        | TimeOverThresholdTriggerRegisters,
     ) -> dict[
         Register,
         SubscriptionProtocol[int] | SubscriptionProtocol[IntEnum],
@@ -187,7 +182,9 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
     duration_threshold: ProcessDeviceSupportOut
 
     @classmethod
-    def with_prefix(cls, prefix: str) -> "TimeOverThresholdTriggerPVs":
+    def with_prefix(
+        cls, prefix: str, access: EnableWriteAccess | None = None
+    ) -> "TimeOverThresholdTriggerPVs":
         return cls(
             trigger_threshold=builder.longOut(
                 f"{prefix}:TriggerThreshold",
@@ -195,7 +192,7 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
                 MDEL=0,
                 LOPR=0,
                 HOPR=0xFFFF,
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             release_threshold=builder.longOut(
                 f"{prefix}:ReleaseThreshold",
@@ -203,31 +200,31 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
                 MDEL=0,
                 LOPR=0,
                 HOPR=0xFFFF,
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             enable_release_threshold=builder.mbbOut(
                 f"{prefix}:EnableReleaseThreshold",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             arm=builder.mbbOut(
                 f"{prefix}:Arm",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             keep_arming=builder.mbbOut(
                 f"{prefix}:KeepArming",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             trigger_direction=builder.mbbOut(
                 f"{prefix}:TriggerDirection",
                 initial_value=TriggerDirection.ABOVE,
                 **enum_fields(TriggerDirection),
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             duration_threshold=builder.longOut(
                 f"{prefix}:DurationThreshold",
@@ -235,7 +232,7 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
                 MDEL=0,
                 LOPR=0,
                 HOPR=0xFFFFFFFF,
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
         )
 
@@ -243,7 +240,9 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
         return TimeOverThresholdTriggerCfg(
             trigger_threshold=self.trigger_threshold.get(),
             release_threshold=self.release_threshold.get(),
-            enable_release_threshold=Enabled(self.enable_release_threshold.get()),
+            enable_release_threshold=Enabled(
+                self.enable_release_threshold.get()
+            ),
             arm=Enabled(self.arm.get()),
             keep_rearming=Enabled(self.keep_arming.get()),
             trigger_direction=TriggerDirection(self.trigger_direction.get()),
@@ -251,11 +250,14 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
         )
 
     def to_sub(
-        self, registers: TimeOverThresholdTriggerRegisters
+        self,
+        registers: ThresholdTriggerRegisters
+        | TimeOverThresholdTriggerRegisters,
     ) -> dict[
         Register,
         SubscriptionProtocol[int] | SubscriptionProtocol[IntEnum],
     ]:
+        assert isinstance(registers, TimeOverThresholdTriggerRegisters)
         return {
             **super().to_sub(registers),
             registers.duration_threshold: SubInt(self.duration_threshold),
@@ -263,45 +265,49 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
 
 
 @dataclass(slots=True)
-class TriggerControlPVs(EnableWrites):
+class TriggerControlPVs:
     enable_threshold: ProcessDeviceSupportOut
     enable_time_over_threshold: ProcessDeviceSupportOut
     enable_channel_0: ProcessDeviceSupportOut
     enable_channel_1: ProcessDeviceSupportOut
 
     @classmethod
-    def with_prefix(cls, prefix: str) -> "TriggerControlPVs":
+    def with_prefix(
+        cls, prefix: str, access: EnableWriteAccess | None = None
+    ) -> "TriggerControlPVs":
         return cls(
             enable_threshold=builder.mbbOut(
                 f"{prefix}:EnableThreshold",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             enable_time_over_threshold=builder.mbbOut(
                 f"{prefix}:EnableTimeOverThreshold",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             enable_channel_0=builder.mbbOut(
                 f"{prefix}:EnableChannel0",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
             enable_channel_1=builder.mbbOut(
                 f"{prefix}:EnableChannel1",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
-                validate=cls._validate_write,
+                validate=access.validate_write if access is not None else None,
             ),
         )
 
     def to_cfg(self) -> TriggerControlCfg:
         return TriggerControlCfg(
             enable_threshold=Enabled(self.enable_threshold.get()),
-            enable_time_over_threshold=Enabled(self.enable_time_over_threshold.get()),
+            enable_time_over_threshold=Enabled(
+                self.enable_time_over_threshold.get()
+            ),
             enable_channel_0=Enabled(self.enable_channel_0.get()),
             enable_channel_1=Enabled(self.enable_channel_1.get()),
         )
@@ -313,10 +319,16 @@ class TriggerControlPVs(EnableWrites):
         SubscriptionProtocol[int] | SubscriptionProtocol[IntEnum],
     ]:
         return {
-            registers.enable_threshold: SubIntEnum[Enabled](self.enable_threshold),
+            registers.enable_threshold: SubIntEnum[Enabled](
+                self.enable_threshold
+            ),
             registers.enable_time_over_threshold: SubIntEnum[Enabled](
                 self.enable_time_over_threshold
             ),
-            registers.enable_channel_0: SubIntEnum[Enabled](self.enable_channel_0),
-            registers.enable_channel_1: SubIntEnum[Enabled](self.enable_channel_1),
+            registers.enable_channel_0: SubIntEnum[Enabled](
+                self.enable_channel_0
+            ),
+            registers.enable_channel_1: SubIntEnum[Enabled](
+                self.enable_channel_1
+            ),
         }
