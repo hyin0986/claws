@@ -23,6 +23,7 @@ from claws.data._trigger_cfg import (
     TriggerDirection,
 )
 from claws.ioc._trigger_pvs import ThresholdTriggerPVs
+from claws.ioc._tools import EnableWriteAccess
 from softioc import softioc, builder, asyncio_dispatcher
 
 
@@ -53,11 +54,12 @@ async def run() -> None:
             cfg=ZMQClientCfg(timeout=timedelta(milliseconds=500))
         ),
     )
+    enable_cfg_writes = EnableWriteAccess()
     adc_0_threshold_pvs = ThresholdTriggerPVs.with_prefix(
-        ":CFG:ADC-0:TRG:THR"
+        ":CFG:ADC-0:TRG:THR", access=enable_cfg_writes
     )
     adc_1_threshold_pvs = ThresholdTriggerPVs.with_prefix(
-        ":CFG:ADC-1:TRG:THR"
+        ":CFG:ADC-1:TRG:THR", access=enable_cfg_writes
     )
     trigger_regs = device.trigger_registers
     subs = {
