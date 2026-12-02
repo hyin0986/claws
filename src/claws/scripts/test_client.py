@@ -46,7 +46,7 @@ class PrintSubscription:
 async def run() -> None:
     loop = asyncio.get_running_loop()
     dispatcher = asyncio_dispatcher.AsyncioDispatcher(loop=loop)
-    builder.SetDeviceName("CLAWS")
+    builder.SetDeviceName("CLAWS:D7")
 
     device = Device(
         prefix="claws",
@@ -56,10 +56,10 @@ async def run() -> None:
     )
     enable_cfg_writes = EnableWriteAccess()
     adc_0_threshold_pvs = ThresholdTriggerPVs.with_prefix(
-        ":CFG:ADC-0:TRG:THR", access=enable_cfg_writes
+        ":CFG:ADC0:TRG:THR", access=enable_cfg_writes
     )
     adc_1_threshold_pvs = ThresholdTriggerPVs.with_prefix(
-        ":CFG:ADC-1:TRG:THR", access=enable_cfg_writes
+        ":CFG:ADC1:TRG:THR", access=enable_cfg_writes
     )
     trigger_regs = device.trigger_registers
     subs = {

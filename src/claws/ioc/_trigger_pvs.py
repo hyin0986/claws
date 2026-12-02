@@ -61,22 +61,22 @@ class SubIntEnum[T: IntEnum]:
 @dataclass(slots=True)
 class SubInt:
     pv: ProcessDeviceSupportOut
-    _com_error: bool = False
+    _com_error: bool = True
 
     async def update(self, response: SubResponse[int]) -> None:
-        if self._com_error:
+        if not self._com_error:
+            self.pv.set(response.value)
+        else:
             self.pv.set(
                 response.value,
                 severity=alarm.NO_ALARM,
                 alarm=alarm.NO_ALARM,
+                process=False
             )
-        else:
-            self.pv.set(response.value)
+            self._com_error = False
 
-        self._com_error = False
 
     async def update_status(self, status: SubStatus) -> None:
-        print("fuck", status)
         if status == SubStatus.CONNECTED:
             return
 
@@ -109,7 +109,7 @@ class ThresholdTriggerPVs:
     ) -> "ThresholdTriggerPVs":
         return cls(
             trigger_threshold=builder.longOut(
-                f"{prefix}:TriggerThreshold",
+                f"{prefix}:TRG",
                 EGU="ADC",
                 MDEL=0,
                 LOPR=0,
@@ -117,7 +117,7 @@ class ThresholdTriggerPVs:
                 validate=access.validate_write if access is not None else None,
             ),
             release_threshold=builder.longOut(
-                f"{prefix}:ReleaseThreshold",
+                f"{prefix}:REL",
                 EGU="ADC",
                 MDEL=0,
                 LOPR=0,
@@ -125,22 +125,22 @@ class ThresholdTriggerPVs:
                 validate=access.validate_write if access is not None else None,
             ),
             enable_release_threshold=builder.mbbOut(
-                f"{prefix}:EnableReleaseThreshold",
+                f"{prefix}:REL:EN",
                 **enum_fields(Enabled),
                 validate=access.validate_write if access is not None else None,
             ),
             arm=builder.mbbOut(
-                f"{prefix}:Arm",
+                f"{prefix}:ARM",
                 **enum_fields(Enabled),
                 validate=access.validate_write if access is not None else None,
             ),
             keep_arming=builder.mbbOut(
-                f"{prefix}:KeepArming",
+                f"{prefix}:REARM",
                 **enum_fields(Enabled),
                 validate=access.validate_write if access is not None else None,
             ),
             trigger_direction=builder.mbbOut(
-                f"{prefix}:trigger_direction",
+                f"{prefix}:TRG:DIR",
                 **enum_fields(TriggerDirection),
                 validate=access.validate_write if access is not None else None,
             ),
@@ -164,7 +164,7 @@ class ThresholdTriggerPVs:
         | TimeOverThresholdTriggerRegisters,
     ) -> dict[
         Register,
-        SubscriptionProtocol[int] | SubscriptionProtocol[IntEnum],
+        SubscriptionProtocol[int] | SubscriptionProtocol[int | IntEnum | str],
     ]:
         return {
             registers.trigger_threshold: SubInt(self.trigger_threshold),
@@ -258,7 +258,7 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
         | TimeOverThresholdTriggerRegisters,
     ) -> dict[
         Register,
-        SubscriptionProtocol[int] | SubscriptionProtocol[IntEnum],
+        SubscriptionProtocol[int] | SubscriptionProtocol[int | IntEnum | str]
     ]:
         assert isinstance(registers, TimeOverThresholdTriggerRegisters)
         return {
@@ -319,7 +319,7 @@ class TriggerControlPVs:
         self, registers: TriggerControlRegisters
     ) -> dict[
         Register,
-        SubscriptionProtocol[int] | SubscriptionProtocol[IntEnum],
+        SubscriptionProtocol[int | IntEnum | str] | SubscriptionProtocol[int],
     ]:
         return {
             registers.enable_threshold: SubIntEnum[Enabled](
