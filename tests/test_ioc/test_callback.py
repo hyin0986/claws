@@ -25,7 +25,7 @@ async def test_callback() -> None:
 
     builder.LoadDatabase()
     softioc.iocInit(dispatcher)
-    softioc.dbl()
+    # softioc.dbl()
 
     enable_cfg_writes.enable_writes(True)
     pvs.trigger_threshold.set(0xFFFF, process=False)  # to clear the udf

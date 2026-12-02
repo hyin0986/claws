@@ -111,7 +111,6 @@ class ThresholdTriggerPVs:
         prefix: str, access: EnableWriteAccess | None = None
     ) -> "ThresholdTriggerPVs":
         validate = access.validate_write if access is not None else None
-
         return ThresholdTriggerPVs(
             trigger_threshold=builder.longOut(
                 f"{prefix}:TRG",
@@ -145,7 +144,7 @@ class ThresholdTriggerPVs:
                 validate=validate,
             ),
             trigger_direction=builder.mbbOut(
-                f"{prefix}:TRG:DIR",
+                f"{prefix}:TRG_DIR",
                 **enum_fields(TriggerDirection),
                 validate=validate,
             ),
@@ -257,30 +256,31 @@ class TriggerControlPVs:
     def with_prefix(
         prefix: str, access: EnableWriteAccess | None = None
     ) -> "TriggerControlPVs":
+        validate = access.validate_write if access is not None else None
         return TriggerControlPVs(
             enable_threshold=builder.mbbOut(
                 f"{prefix}:EnableThreshold",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
-                validate=access.validate_write if access is not None else None,
+                validate=validate,
             ),
             enable_time_over_threshold=builder.mbbOut(
                 f"{prefix}:EnableTimeOverThreshold",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
-                validate=access.validate_write if access is not None else None,
+                validate=validate,
             ),
             enable_channel_0=builder.mbbOut(
                 f"{prefix}:EnableChannel0",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
-                validate=access.validate_write if access is not None else None,
+                validate=validate,
             ),
             enable_channel_1=builder.mbbOut(
                 f"{prefix}:EnableChannel1",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
-                validate=access.validate_write if access is not None else None,
+                validate=validate,
             ),
         )
 

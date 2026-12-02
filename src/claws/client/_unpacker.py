@@ -336,7 +336,7 @@ class UnpackNumpyArray[T: np.generic]:
     def __init__(
         self,
         expected_dtype: type[T],
-        expected_size: int,
+        expected_size: int | None,
     ) -> None:
         """Initialize the NumPy array unpacker.
 
@@ -344,8 +344,8 @@ class UnpackNumpyArray[T: np.generic]:
         ----------
         expected_dtype : type[T]
             Expected array element dtype.
-        expected_size : int
-            Expected number of array elements.
+        expected_size : int | None
+            Expected number of array elements, None if dynamic.
         """
         self._expected_dtype = np.dtype(expected_dtype)
         self._expected_size = expected_size
@@ -372,7 +372,10 @@ class UnpackNumpyArray[T: np.generic]:
         UnpackerError
             If the array has an unexpected dtype or size.
         """
-        if value.size != self._expected_size:
+        if (
+            self._expected_size is not None
+            and value.size != self._expected_size
+        ):
             raise UnpackerError(
                 f"Expected size {self._expected_size}, got: {value.size}!"
             )
@@ -409,7 +412,10 @@ class UnpackNumpyArray[T: np.generic]:
                 f"Expected dtype {self._expected_dtype}, got {unpacked.dtype}"
             )
 
-        if unpacked.size != self._expected_size:
+        if (
+            self._expected_size is not None
+            and unpacked.size != self._expected_size
+        ):
             raise UnpackerError(
                 f"Expected array size {self._expected_size}, "
                 f"got {unpacked.size}"
@@ -421,7 +427,7 @@ class UnpackNumpyArray[T: np.generic]:
 class UnpackReadWriteRequest:
     """Unpacker for PyRogue device read/write requests."""
 
-    __slots__ = []
+    __slots__: list[str] = []
 
     def pack(self, path: str, cmd: Command, value: bool) -> bytes:
         """Serialize a device read/write request.

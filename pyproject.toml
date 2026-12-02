@@ -44,6 +44,7 @@ dev = [
     "scipy-stubs",
     "types-PyYAML",
     "pytest-asyncio",
+    "caproto",
 ]
 
 [tool.ruff]
