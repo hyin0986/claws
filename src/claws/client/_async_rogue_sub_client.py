@@ -199,6 +199,7 @@ class AsyncRogueSUBClient:
 
         while not self._closed:
             updates = await self._sub_socket.recv_pyobj()
+            print(updates)
 
             if not isinstance(updates, dict):
                 _LOG.warning(

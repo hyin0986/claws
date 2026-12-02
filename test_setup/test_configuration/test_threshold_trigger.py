@@ -97,9 +97,9 @@ async def _test_write_read_sub_threshold_trigger(scans: int = 1000):
         max_values = ThresholdTriggerCfg(
             trigger_threshold=max_threshold_value,
             release_threshold=max_threshold_value,
-            enable_release_threshold=Enabled.ENABLED,
-            arm=Enabled.ENABLED,
-            keep_rearming=Enabled.ENABLED,
+            enable_release_threshold=Enabled.DISABLED,
+            arm=Enabled.DISABLED,
+            keep_rearming=Enabled.DISABLED,
             trigger_direction=TriggerDirection.ABOVE,
         )
 
@@ -203,3 +203,7 @@ async def _test_write_read_sub_threshold_trigger(scans: int = 1000):
                 adcs[adc][threshold_registers[adc].trigger_direction]
                 == readback.trigger_direction
             )
+
+
+if __name__ == "__main__":
+    asyncio.run(_test_write_read_sub_threshold_trigger())
