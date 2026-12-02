@@ -1,6 +1,13 @@
 from dataclasses import dataclass, field
 from enum import IntEnum
 from threading import Event
+from typing import Self
+
+from claws.client._subscription_protocol import (
+    SubResponse,
+    SubscriptionProtocol,
+    SubStatus,
+)
 
 _ENUM_FIELDS: tuple[str, ...] = (
     "ZRST",
@@ -52,5 +59,42 @@ class EnableWriteAccess:
         else:
             self._writes_enabled.clear()
 
-    def validate_write(self, record, value) -> bool:
+    def validate_write(self, _record=None, _value=None) -> bool:
         return self._writes_enabled.is_set()
+
+
+class AccessContext:
+    def __init__(self, access: EnableWriteAccess):
+        self._access = access
+        self._access_granted = access.validate_write(None, None)
+
+    def __enter__(self) -> Self:
+        if not self._access_granted:
+            self._access.enable_writes(True)
+        return self
+
+    def __exit__(self, *_arg, **_kwargs) -> None:
+        if not self._access_granted:
+            self._access.enable_writes(False)
+
+
+@dataclass
+class EnableWriteWrapper[T]:
+    access: EnableWriteAccess
+    sub: SubscriptionProtocol[T]
+
+    async def update(self, response: SubResponse[T]) -> None:
+        with AccessContext(self.access):
+            await self.sub.update(response)
+
+    async def update_status(self, status: SubStatus) -> None:
+        with AccessContext(self.access):
+            await self.sub.update_status(status)
+
+    @staticmethod
+    def with_write_access(
+        access: EnableWriteAccess | None, sub: SubscriptionProtocol[T]
+    ) -> SubscriptionProtocol[T]:
+        if access is None:
+            return sub
+        return EnableWriteWrapper(access, sub)

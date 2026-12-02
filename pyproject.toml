@@ -43,6 +43,7 @@ dev = [
     "build",
     "scipy-stubs",
     "types-PyYAML",
+    "pytest-asyncio",
 ]
 
 [tool.ruff]

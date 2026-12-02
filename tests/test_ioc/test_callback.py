@@ -1,8 +1,10 @@
 import asyncio
 
 import pytest
+from caproto.asyncio.client import Context
 
-from claws.ioc._tools import EnableWriteAccess
+
+from claws.ioc._tools import EnableWriteAccess, EnableWriteWrapper
 from claws.ioc._trigger_pvs import SubInt, SubResponse, ThresholdTriggerPVs
 
 
@@ -19,11 +21,11 @@ async def test_callback() -> None:
     # w/o main prefix
     # note: name limited to 60 chars + '\0' (cstring)
     pvs = ThresholdTriggerPVs.with_prefix("TEST", access=enable_cfg_writes)
-    sub = SubInt(pvs.trigger_threshold)
+    sub = EnableWriteWrapper(enable_cfg_writes, SubInt(pvs.trigger_threshold))
 
     builder.LoadDatabase()
     softioc.iocInit(dispatcher)
-    ## softioc.dbl()
+    softioc.dbl()
 
     enable_cfg_writes.enable_writes(True)
     pvs.trigger_threshold.set(0xFFFF, process=False)  # to clear the udf
@@ -32,6 +34,10 @@ async def test_callback() -> None:
     # also callback writes are disabled, need a ref in sub to allow local updates
     # the ref should not cause races since everything runs on the same sync loop.
     enable_cfg_writes.enable_writes(False)
+
+    ctx = Context()
+
+    external_connection = (await ctx.get_pvs("CLAWS:TEST:TRG"))[0]
     for i in range(1000):
         await sub.update(
             SubResponse(
@@ -42,21 +48,14 @@ async def test_callback() -> None:
                 severity="NO_ALARM",
             )
         )
+        await external_connection.write([0xFFFF])
         expected = pvs.trigger_threshold.get()
-        assert expected == 0xFFFF
+        assert expected == i
 
     # enable external writes
     enable_cfg_writes.enable_writes(True)
     for i in range(1000):
-        await sub.update(
-            SubResponse(
-                value=i,
-                valueDisp=f"{i}",
-                disp="",
-                status="NO_ALARM",
-                severity="NO_ALARM",
-            )
-        )
+        await external_connection.write([i])
         assert pvs.trigger_threshold.get() == i
 
 

@@ -1,7 +1,8 @@
-from typing import Protocol
-from enum import IntEnum
-from datetime import timedelta
 import asyncio
+from datetime import timedelta
+from enum import IntEnum
+from typing import Protocol
+
 
 class StateEnum(IntEnum):
     IDLE = 0
@@ -15,20 +16,19 @@ class StateEnum(IntEnum):
     STOPPING = 7
     ABORTING = 8
 
-class State[StateCfgType](Protocol):
-    async def run(self) -> "State":
-        ...
 
-    def get_enum(self) -> StateEnum:
-        ...
+class State[StateCfgType](Protocol):
+    async def run(self) -> "State": ...
+
+    def get_enum(self) -> StateEnum: ...
 
     def get_cfg(self) -> StateCfgType:
         """static configuration, e.g.: register addresses, default values, etc."""
         ...
 
+
 class Request[InitStateType: State, FinalStateType: State](Protocol):
-    async def process(self, state: InitStateType) -> FinalStateType:
-        ...
+    async def process(self, state: InitStateType) -> FinalStateType: ...
 
 
 class FSM:
@@ -58,6 +58,7 @@ class StateError:
     async def run(self) -> StateError:
         await asyncio.sleep(self._timeout.total_seconds())
         return self
+
 
 class StateIdle:
     _state_enum = StateEnum.IDLE
@@ -127,6 +128,7 @@ class RequestStart:
         if StateEnum.READY != state.get_enum():
             return state
         return StateRunning()
+
 
 class RequestAbort:
     async def process(self, state: State) -> StateIdle:
