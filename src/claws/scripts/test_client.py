@@ -89,7 +89,7 @@ async def run() -> None:
                 await asyncio.sleep(3)
 
             end = time.perf_counter()
-            print("update time [s]: ", (end - begin) / 1000.0)
+            print("update time [s]: ", (end - begin) / 100.0)
 
 
 def main():
