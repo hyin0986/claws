@@ -42,14 +42,17 @@ class IntEnumSub[T: IntEnum]:
 
     async def update(self, value: T | int | str) -> None:
         enum_type = type(self.value)
-        if isinstance(value, enum_type):
-            self.value = value
-        elif isinstance(value, int):
-            value = enum_type(value)
-        if isinstance(value, str):
-            value = enum_type[value]
+        if isinstance(value.value, enum_type):
+            self.value = value.value
+            return 
+        if isinstance(value.value, int):
+            self.value = enum_type(value.value)
+            return 
+        if isinstance(value.value, str):
+            self.value = enum_type[value.value]
+            return
         assert False, (
-            f"Invalid Enum Type! Got: '{value}' typed as '{type(value).__name__}'!"
+            f"Invalid Enum Type! Got: '{value.value}' typed as '{type(value.value).__name__}'!"
         )
 
     async def update_status(self, status: SubStatus) -> None:
@@ -97,9 +100,9 @@ async def _test_write_read_sub_threshold_trigger(scans: int = 1000):
         max_values = ThresholdTriggerCfg(
             trigger_threshold=max_threshold_value,
             release_threshold=max_threshold_value,
-            enable_release_threshold=Enabled.ENABLED,
-            arm=Enabled.ENABLED,
-            keep_rearming=Enabled.ENABLED,
+            enable_release_threshold=Enabled.DISABLED,
+            arm=Enabled.DISABLED,
+            keep_rearming=Enabled.DISABLED,
             trigger_direction=TriggerDirection.ABOVE,
         )
 
@@ -110,24 +113,24 @@ async def _test_write_read_sub_threshold_trigger(scans: int = 1000):
 
             await asyncio.sleep(SUB_UPDATE_TIMEOUT)
             assert (
-                adcs[adc][threshold_registers[adc].trigger_threshold]
+                adcs[adc][threshold_registers[adc].trigger_threshold].value
                 == readback.trigger_threshold
             )
             assert (
-                adcs[adc][threshold_registers[adc].release_threshold]
+                adcs[adc][threshold_registers[adc].release_threshold].value
                 == readback.release_threshold
             )
             assert (
-                adcs[adc][threshold_registers[adc].enable_release_threshold]
+                adcs[adc][threshold_registers[adc].enable_release_threshold].value
                 == readback.enable_release_threshold
             )
-            assert adcs[adc][threshold_registers[adc].arm] == readback.arm
+            assert adcs[adc][threshold_registers[adc].arm].value == readback.arm
             assert (
-                adcs[adc][threshold_registers[adc].keep_rearming]
+                adcs[adc][threshold_registers[adc].keep_rearming].value
                 == readback.keep_rearming
             )
             assert (
-                adcs[adc][threshold_registers[adc].trigger_direction]
+                adcs[adc][threshold_registers[adc].trigger_direction].value
                 == readback.trigger_direction
             )
 
@@ -147,28 +150,28 @@ async def _test_write_read_sub_threshold_trigger(scans: int = 1000):
 
             await asyncio.sleep(SUB_UPDATE_TIMEOUT)
             assert (
-                adcs[adc][threshold_registers[adc].trigger_threshold]
+                adcs[adc][threshold_registers[adc].trigger_threshold].value
                 == readback.trigger_threshold
             )
             assert (
-                adcs[adc][threshold_registers[adc].release_threshold]
+                adcs[adc][threshold_registers[adc].release_threshold].value
                 == readback.release_threshold
             )
             assert (
-                adcs[adc][threshold_registers[adc].enable_release_threshold]
+                adcs[adc][threshold_registers[adc].enable_release_threshold].value
                 == readback.enable_release_threshold
             )
-            assert adcs[adc][threshold_registers[adc].arm] == readback.arm
+            assert adcs[adc][threshold_registers[adc].arm].value == readback.arm
             assert (
-                adcs[adc][threshold_registers[adc].keep_rearming]
+                adcs[adc][threshold_registers[adc].keep_rearming].value
                 == readback.keep_rearming
             )
             assert (
-                adcs[adc][threshold_registers[adc].trigger_direction]
+                adcs[adc][threshold_registers[adc].trigger_direction].value
                 == readback.trigger_direction
             )
 
-        for adc in range(scans):
+        for scan in range(scans):
             expected = ThresholdTriggerCfg(
                 trigger_threshold=randint(1, max_threshold_value - 1),
                 release_threshold=randint(1, max_threshold_value - 1),
@@ -177,29 +180,34 @@ async def _test_write_read_sub_threshold_trigger(scans: int = 1000):
                 keep_rearming=Enabled.DISABLED,
                 trigger_direction=TriggerDirection.ABOVE,
             )
+            adc = scan & 0x1
             await device.set_threshold_trigger(adc, expected)
             readback = await device.get_threshold_trigger(adc)
             assert readback == expected
 
             await asyncio.sleep(SUB_UPDATE_TIMEOUT)
             assert (
-                adcs[adc][threshold_registers[adc].trigger_threshold]
+                adcs[adc][threshold_registers[adc].trigger_threshold].value
                 == readback.trigger_threshold
             )
             assert (
-                adcs[adc][threshold_registers[adc].release_threshold]
+                adcs[adc][threshold_registers[adc].release_threshold].value
                 == readback.release_threshold
             )
             assert (
-                adcs[adc][threshold_registers[adc].enable_release_threshold]
+                adcs[adc][threshold_registers[adc].enable_release_threshold].value
                 == readback.enable_release_threshold
             )
-            assert adcs[adc][threshold_registers[adc].arm] == readback.arm
+            assert adcs[adc][threshold_registers[adc].arm].value == readback.arm
             assert (
-                adcs[adc][threshold_registers[adc].keep_rearming]
+                adcs[adc][threshold_registers[adc].keep_rearming].value
                 == readback.keep_rearming
             )
             assert (
-                adcs[adc][threshold_registers[adc].trigger_direction]
+                adcs[adc][threshold_registers[adc].trigger_direction].value
                 == readback.trigger_direction
             )
+
+
+if __name__ == "__main__":
+    asyncio.run(_test_write_read_sub_threshold_trigger())

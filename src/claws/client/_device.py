@@ -139,22 +139,22 @@ async def _write_threshold_trigger(
     await _write_helper(
         client, registers.release_threshold, threshold.release_threshold
     )
-    # await _write_helper(
-    #     client,
-    #     registers.enable_release_threshold,
-    #     threshold.enable_release_threshold,
-    # )
-    # await _write_helper(
-    #     client,
-    #     registers.arm,
-    #     threshold.arm,
-    # )
-    # await _write_helper(
-    #     client, registers.keep_rearming, threshold.keep_rearming
-    # )
-    # await _write_helper(
-    #     client, registers.trigger_direction, threshold.trigger_direction
-    # )
+    await _write_helper(
+        client,
+        registers.enable_release_threshold,
+        threshold.enable_release_threshold,
+    )
+    await _write_helper(
+        client,
+        registers.arm,
+        threshold.arm,
+    )
+    await _write_helper(
+        client, registers.keep_rearming, threshold.keep_rearming
+    )
+    await _write_helper(
+        client, registers.trigger_direction, threshold.trigger_direction
+    )
 
 
 async def _write_time_over_threshold_trigger(
