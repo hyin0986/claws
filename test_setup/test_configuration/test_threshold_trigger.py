@@ -12,7 +12,7 @@ from claws.client._async_rogue_req_client import (
 from claws.client._async_rogue_sub_client import (
     AsyncRogueSUBClient,
     SubResponse,
-    SubScriptionStatus,
+    SubStatus,
 )
 from claws.client._device import Device
 from claws.data._trigger_cfg import (
@@ -26,19 +26,19 @@ from claws.definitions import ZQM_CLIENT_PREFIX
 @dataclass(slots=True)
 class ThresholdSub:
     value: int = 0
-    status: SubScriptionStatus = SubScriptionStatus.CONNECTED
+    status: SubStatus = SubStatus.CONNECTED
 
     async def update(self, value: SubResponse) -> None:
         self.value = value.value
 
-    async def update_status(self, status: SubScriptionStatus) -> None:
+    async def update_status(self, status: SubStatus) -> None:
         self.status = status
 
 
 @dataclass(slots=True)
 class IntEnumSub[T: IntEnum]:
     value: T
-    status: SubScriptionStatus = SubScriptionStatus.CONNECTED
+    status: SubStatus = SubStatus.CONNECTED
 
     async def update(self, value: T | int | str) -> None:
         enum_type = type(self.value)
@@ -52,7 +52,7 @@ class IntEnumSub[T: IntEnum]:
             f"Invalid Enum Type! Got: '{value}' typed as '{type(value).__name__}'!"
         )
 
-    async def update_status(self, status: SubScriptionStatus) -> None:
+    async def update_status(self, status: SubStatus) -> None:
         self.status = status
 
 

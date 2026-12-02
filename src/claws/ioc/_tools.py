@@ -1,6 +1,6 @@
+from dataclasses import dataclass, field
 from enum import IntEnum
 from threading import Event
-from dataclasses import dataclass, field
 
 _ENUM_FIELDS: tuple[str, ...] = (
     "ZRST",

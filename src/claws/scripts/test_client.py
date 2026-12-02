@@ -3,6 +3,8 @@ import logging
 import time
 from datetime import timedelta
 
+from softioc import asyncio_dispatcher, builder, softioc
+
 from claws.client._async_rogue_req_client import (
     AsyncRogueREQClient,
     ZMQClientCfg,
@@ -13,24 +15,15 @@ from claws.client._async_rogue_sub_client import (
 )
 from claws.client._device import Device
 from claws.client._device_cfg_registers import (
-    ThresholdTriggerRegisters,
     TimeOverThresholdTriggerRegisters,
 )
 from claws.data._trigger_cfg import (
     Enabled,
     ThresholdTriggerCfg,
-    TimeOverThresholdTriggerCfg,
     TriggerDirection,
 )
-from claws.ioc._trigger_pvs import ThresholdTriggerPVs
 from claws.ioc._tools import EnableWriteAccess
-from softioc import softioc, builder, asyncio_dispatcher
-
-
-PREFIX = "claws.Zynq7SoC.Application.AbortTrigs.TotTrig[0]"
-THRESHOLD_TRIGGER_REGISTERS = (
-    TimeOverThresholdTriggerRegisters.with_parent_path(PREFIX)
-)
+from claws.ioc._trigger_pvs import ThresholdTriggerPVs
 
 _LOG = logging.getLogger(__name__)
 
@@ -96,7 +89,7 @@ async def run() -> None:
                 await asyncio.sleep(3)
 
             end = time.perf_counter()
-            print("per request [s]: ", (end - begin) / 1000.0)
+            print("update time [s]: ", (end - begin) / 1000.0)
 
 
 def main():

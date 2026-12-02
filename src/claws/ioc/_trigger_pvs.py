@@ -1,6 +1,5 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import IntEnum
-from threading import Event
 
 from softioc import alarm, builder
 from softioc.device import ProcessDeviceSupportOut
@@ -24,7 +23,7 @@ from claws.data._trigger_cfg import (
     TriggerDirection,
 )
 
-from ._tools import enum_fields, EnableWriteAccess
+from ._tools import EnableWriteAccess, enum_fields
 
 
 @dataclass(slots=True)
@@ -61,7 +60,7 @@ class SubIntEnum[T: IntEnum]:
 @dataclass(slots=True)
 class SubInt:
     pv: ProcessDeviceSupportOut
-    _com_error: bool = True
+    _com_error: bool = False
 
     async def update(self, response: SubResponse[int]) -> None:
         if not self._com_error:
@@ -71,10 +70,9 @@ class SubInt:
                 response.value,
                 severity=alarm.NO_ALARM,
                 alarm=alarm.NO_ALARM,
-                process=False
+                process=False,
             )
             self._com_error = False
-
 
     async def update_status(self, status: SubStatus) -> None:
         if status == SubStatus.CONNECTED:
@@ -258,7 +256,7 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
         | TimeOverThresholdTriggerRegisters,
     ) -> dict[
         Register,
-        SubscriptionProtocol[int] | SubscriptionProtocol[int | IntEnum | str]
+        SubscriptionProtocol[int] | SubscriptionProtocol[int | IntEnum | str],
     ]:
         assert isinstance(registers, TimeOverThresholdTriggerRegisters)
         return {

@@ -170,31 +170,28 @@ class AsyncRogueSUBClient:
         updates : dict[str, SubResponse[object]]
             Received register updates indexed by register path.
         """
-        async with asyncio.TaskGroup() as tg:
-            for path, value in updates.items():
-                callback = self._subscriptions.get(path)
+        for path, value in updates.items():
+            callback = self._subscriptions.get(path)
 
-                if callback is None:
-                    continue
+            if callback is None:
+                continue
 
-                try:
-                    response = SubResponse(
-                        value=value.value,
-                        valueDisp=value.valueDisp,
-                        disp=value.disp,
-                        status=value.status,
-                        severity=value.severity,
-                    )
-                except Exception:  # noqa: BLE001
-                    _LOG.exception(
-                        "Failed to convert SUB response: %s!",
-                        value,
-                    )
-                    continue
+            try:
+                response = SubResponse(
+                    value=value.value,
+                    valueDisp=value.valueDisp,
+                    disp=value.disp,
+                    status=value.status,
+                    severity=value.severity,
+                )
+            except Exception:  # noqa: BLE001
+                _LOG.exception(
+                    "Failed to convert SUB response: %s!",
+                    value,
+                )
+                continue
 
-               
-                await self._update_subscription(path, response, callback)
-                
+            await self._update_subscription(path, response, callback)
 
     async def _event_loop(self) -> None:
         """Receive and dispatch published register updates."""
