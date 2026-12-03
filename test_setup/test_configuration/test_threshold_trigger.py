@@ -64,7 +64,7 @@ class IntEnumSub[T: IntEnum]:
 
 @pytest.mark.asyncio
 async def test_write_read_sub_threshold_trigger(scans: int = 1000):
-    SUB_UPDATE_TIMEOUT = 0.1
+    SUB_UPDATE_TIMEOUT = 0.001
     cfg = ZMQClientCfg()
     device = Device(prefix=ZQM_CLIENT_PREFIX, client=AsyncRogueREQClient(cfg))
     threshold_registers = device._trigger_registers.thresholds
@@ -239,8 +239,8 @@ async def test_pv_updates() -> None:
 
     threshold_trigger_pvs = [
         ThresholdTriggerPVs.with_prefix(
-            f"ADC{adc}:THR" for adc in range(len(registers.thresholds))
-        )
+            f"ADC{adc}:THR"
+        ) for adc in range(len(registers.thresholds))
     ]
 
     subs = [
@@ -255,7 +255,7 @@ async def test_pv_updates() -> None:
     softioc.dbl()
 
     max_threshold_value = 0xFF
-    with device, sub_client:
+    async with device, sub_client:
         for scan in range(1000):
             adc = scan & 0x1
 

@@ -1,11 +1,10 @@
 from dataclasses import dataclass
 
 
-from claws.client import 
 
 @dataclass(slots=True, frozen=True)
 class Clients:
-
+    pass
 
 @dataclass(slots=True, frozen=True)
 class FSMCfg:
