@@ -21,6 +21,9 @@ from claws.data._trigger_cfg import (
     TriggerDirection,
 )
 from claws.definitions import ZQM_CLIENT_PREFIX
+from claws.ioc._tools import EnableWriteAccess, EnableWriteWrapper
+
+from claws.ioc._trigger_pvs import ThresholdTriggerPVs
 
 
 @dataclass(slots=True)
@@ -40,14 +43,14 @@ class IntEnumSub[T: IntEnum]:
     value: T
     status: SubStatus = SubStatus.CONNECTED
 
-    async def update(self, value: T | int | str) -> None:
+    async def update(self, value: SubResponse[T | int | str]) -> None:
         enum_type = type(self.value)
         if isinstance(value.value, enum_type):
             self.value = value.value
-            return 
+            return
         if isinstance(value.value, int):
             self.value = enum_type(value.value)
-            return 
+            return
         if isinstance(value.value, str):
             self.value = enum_type[value.value]
             return
@@ -60,7 +63,7 @@ class IntEnumSub[T: IntEnum]:
 
 
 @pytest.mark.asyncio
-async def _test_write_read_sub_threshold_trigger(scans: int = 1000):
+async def test_write_read_sub_threshold_trigger(scans: int = 1000):
     SUB_UPDATE_TIMEOUT = 0.1
     cfg = ZMQClientCfg()
     device = Device(prefix=ZQM_CLIENT_PREFIX, client=AsyncRogueREQClient(cfg))
@@ -121,10 +124,14 @@ async def _test_write_read_sub_threshold_trigger(scans: int = 1000):
                 == readback.release_threshold
             )
             assert (
-                adcs[adc][threshold_registers[adc].enable_release_threshold].value
+                adcs[adc][
+                    threshold_registers[adc].enable_release_threshold
+                ].value
                 == readback.enable_release_threshold
             )
-            assert adcs[adc][threshold_registers[adc].arm].value == readback.arm
+            assert (
+                adcs[adc][threshold_registers[adc].arm].value == readback.arm
+            )
             assert (
                 adcs[adc][threshold_registers[adc].keep_rearming].value
                 == readback.keep_rearming
@@ -158,10 +165,14 @@ async def _test_write_read_sub_threshold_trigger(scans: int = 1000):
                 == readback.release_threshold
             )
             assert (
-                adcs[adc][threshold_registers[adc].enable_release_threshold].value
+                adcs[adc][
+                    threshold_registers[adc].enable_release_threshold
+                ].value
                 == readback.enable_release_threshold
             )
-            assert adcs[adc][threshold_registers[adc].arm].value == readback.arm
+            assert (
+                adcs[adc][threshold_registers[adc].arm].value == readback.arm
+            )
             assert (
                 adcs[adc][threshold_registers[adc].keep_rearming].value
                 == readback.keep_rearming
@@ -195,10 +206,14 @@ async def _test_write_read_sub_threshold_trigger(scans: int = 1000):
                 == readback.release_threshold
             )
             assert (
-                adcs[adc][threshold_registers[adc].enable_release_threshold].value
+                adcs[adc][
+                    threshold_registers[adc].enable_release_threshold
+                ].value
                 == readback.enable_release_threshold
             )
-            assert adcs[adc][threshold_registers[adc].arm].value == readback.arm
+            assert (
+                adcs[adc][threshold_registers[adc].arm].value == readback.arm
+            )
             assert (
                 adcs[adc][threshold_registers[adc].keep_rearming].value
                 == readback.keep_rearming
@@ -209,5 +224,53 @@ async def _test_write_read_sub_threshold_trigger(scans: int = 1000):
             )
 
 
+@pytest.mark.asyncio
+async def test_pv_updates() -> None:
+    from softioc import builder, softioc, asyncio_dispatcher
+
+    loop = asyncio.get_running_loop()
+    dispatcher = asyncio_dispatcher.AsyncioDispatcher(loop=loop)
+    builder.SetDeviceName("CLAWS")
+    enable_cfg_writes = EnableWriteAccess()
+
+    cfg = ZMQClientCfg()
+    device = Device(prefix=ZQM_CLIENT_PREFIX, client=AsyncRogueREQClient(cfg))
+    registers = device.trigger_registers
+
+    threshold_trigger_pvs = [
+        ThresholdTriggerPVs.with_prefix(
+            f"ADC{adc}:THR" for adc in range(len(registers.thresholds))
+        )
+    ]
+
+    subs = [
+        pvs.to_sub(enable_cfg_writes, regs)
+        for pvs, regs in zip(threshold_trigger_pvs, registers.thresholds)
+    ]
+
+    sub_client = AsyncRogueSUBClient(cfg, subs={**subs[0], **subs[1]})
+
+    builder.LoadDatabase()
+    softioc.iocInit(dispatcher)
+    softioc.dbl()
+
+    max_threshold_value = 0xFF
+    with device, sub_client:
+        for scan in range(1000):
+            adc = scan & 0x1
+
+            expected = ThresholdTriggerCfg(
+                trigger_threshold=randint(1, max_threshold_value - 1),
+                release_threshold=randint(1, max_threshold_value - 1),
+                enable_release_threshold=Enabled.DISABLED,
+                arm=Enabled.DISABLED,
+                keep_rearming=Enabled.DISABLED,
+                trigger_direction=TriggerDirection.ABOVE,
+            )
+
+            await device.set_threshold_trigger(adc, expected)
+            assert threshold_trigger_pvs[adc].to_cfg() == expected
+
+
 if __name__ == "__main__":
-    asyncio.run(_test_write_read_sub_threshold_trigger())
+    asyncio.run(test_pv_updates())
