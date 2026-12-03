@@ -10,15 +10,15 @@ class DiscoveryServerError(CLAWSBaseError): ...
 class UnpackerError(CLAWSBaseError): ...
 
 
-class AsyncRougeClientError(CLAWSBaseError):
+class AsyncRogueClientError(CLAWSBaseError):
     """Base exception for the asynchronous Rogue client."""
 
 
-class AsyncRougeTimeoutError(AsyncRougeClientError, TimeoutError):
+class AsyncRogueTimeoutError(AsyncRogueClientError, TimeoutError):
     """Raised when a Rogue request times out."""
 
 
-class AsyncRougeREQError(AsyncRougeClientError): ...
+class AsyncRogueREQError(AsyncRogueClientError): ...
 
 
-class AsyncRougeSUBError(AsyncRougeClientError): ...
+class AsyncRogueSUBError(AsyncRogueClientError): ...

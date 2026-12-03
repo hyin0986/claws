@@ -1,5 +1,3 @@
-import asyncio
-from datetime import timedelta
 from enum import IntEnum
 from typing import Protocol
 
@@ -15,6 +13,17 @@ class StateEnum(IntEnum):
     STARTING = 6
     STOPPING = 7
     ABORTING = 8
+    EXITING = 9
+
+
+class RequestEnum(IntEnum):
+    PROCESSED = 0
+    CONFIGURE = 1
+    START = 2
+    STOP = 3
+    ABORT = 4
+    DUMP = 5
+    EXIT = 6
 
 
 class State[StateCfgType](Protocol):
@@ -44,97 +53,3 @@ class FSM:
     async def process(self, request: Request) -> StateEnum:
         self._state = await request.process(self._state)
         return self._state.get_enum()
-
-
-class StateError:
-    _state_enum = StateEnum.ERROR
-
-    def __init__(self, timeout=timedelta(milliseconds=100)) -> None:
-        self._timeout = timeout
-
-    def get_enum(self) -> StateEnum:
-        return self._state_enum
-
-    async def run(self) -> StateError:
-        await asyncio.sleep(self._timeout.total_seconds())
-        return self
-
-
-class StateIdle:
-    _state_enum = StateEnum.IDLE
-
-    def __init__(self, timeout=timedelta(milliseconds=100)) -> None:
-        self._timeout = timeout
-
-    def get_enum(self) -> StateEnum:
-        return self._state_enum
-
-    async def run(self) -> StateIdle:
-        await asyncio.sleep(self._timeout.total_seconds())
-        return self
-
-
-class StateReady:
-    _state_enum = StateEnum.READY
-
-    def __init__(self, timeout=timedelta(milliseconds=100)) -> None:
-        self._timeout = timeout
-
-    def get_enum(self) -> StateEnum:
-        return self._state_enum
-
-    async def run(self) -> StateReady | StateError:
-        await asyncio.sleep(self._timeout.total_seconds())
-        return self
-
-
-class StateRunning:
-    _state_enum = StateEnum.READY
-
-    def __init__(self, timeout=timedelta(milliseconds=100)) -> None:
-        self._timeout = timeout
-
-    def get_enum(self) -> StateEnum:
-        return self._state_enum
-
-    async def run(self) -> StateRunning | StateError:
-        await asyncio.sleep(self._timeout.total_seconds())
-        return self
-
-
-class StateConfiguring:
-    _state_enum = StateEnum.CONFIGURING
-
-    def __init__(self, timeout=timedelta(milliseconds=100)) -> None:
-        self._timeout = timeout
-
-    def get_enum(self) -> StateEnum:
-        return self._state_enum
-
-    async def run(self) -> StateReady | StateIdle | StateError:
-        await asyncio.sleep(self._timeout.total_seconds())
-        return self
-
-
-class RequestConfigure:
-    async def process(self, state: State) -> StateReady | State:
-        if StateEnum.IDLE != state.get_enum():
-            return state
-        return StateReady()
-
-
-class RequestStart:
-    async def process(self, state: StateReady) -> StateReady | State:
-        if StateEnum.READY != state.get_enum():
-            return state
-        return StateRunning()
-
-
-class RequestAbort:
-    async def process(self, state: State) -> StateIdle:
-        return StateIdle()
-
-
-class RequestExit:
-    async def process(self, _state: State) -> State:
-        return StateExiting()

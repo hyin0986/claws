@@ -150,6 +150,20 @@ class ThresholdTriggerPVs:
             ),
         )
 
+    def set(
+        self,
+        cfg: ThresholdTriggerCfg | TimeOverThresholdTriggerCfg,
+        process: bool = False,
+    ) -> None:
+        self.trigger_threshold.set(cfg.trigger_threshold, process=process)
+        self.release_threshold.set(cfg.release_threshold, process=process)
+        self.enable_release_threshold.set(
+            cfg.enable_release_threshold, process=process
+        )
+        self.arm.set(cfg.arm, process=process)
+        self.keep_arming.set(cfg.keep_rearming, process=process)
+        self.trigger_direction.set(cfg.trigger_direction, process=process)
+
     def to_cfg(self) -> ThresholdTriggerCfg:
         return ThresholdTriggerCfg(
             trigger_threshold=self.trigger_threshold.get(),
@@ -214,16 +228,18 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
             ),
         )
 
+    def set(
+        self,
+        cfg: ThresholdTriggerCfg | TimeOverThresholdTriggerCfg,
+        process: bool = False,
+    ) -> None:
+        assert isinstance(cfg, TimeOverThresholdTriggerCfg)
+        super().set(cfg, process=process)
+        self.duration_threshold.set(cfg.duration_threshold, process=process)
+
     def to_cfg(self) -> TimeOverThresholdTriggerCfg:
         return TimeOverThresholdTriggerCfg(
-            trigger_threshold=self.trigger_threshold.get(),
-            release_threshold=self.release_threshold.get(),
-            enable_release_threshold=Enabled(
-                self.enable_release_threshold.get()
-            ),
-            arm=Enabled(self.arm.get()),
-            keep_rearming=Enabled(self.keep_arming.get()),
-            trigger_direction=TriggerDirection(self.trigger_direction.get()),
+            **asdict(super().to_cfg()),
             duration_threshold=self.duration_threshold.get(),
         )
 
@@ -259,29 +275,37 @@ class TriggerControlPVs:
         validate = access.validate_write if access is not None else None
         return TriggerControlPVs(
             enable_threshold=builder.mbbOut(
-                f"{prefix}:EnableThreshold",
+                f"{prefix}:ENTRH",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
                 validate=validate,
             ),
             enable_time_over_threshold=builder.mbbOut(
-                f"{prefix}:EnableTimeOverThreshold",
+                f"{prefix}:ENTOT",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
                 validate=validate,
             ),
             enable_channel_0=builder.mbbOut(
-                f"{prefix}:EnableChannel0",
+                f"{prefix}:ENCH0",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
                 validate=validate,
             ),
             enable_channel_1=builder.mbbOut(
-                f"{prefix}:EnableChannel1",
+                f"{prefix}:ENCH1",
                 initial_value=Enabled.ENABLED,
                 **enum_fields(Enabled),
                 validate=validate,
             ),
+        )
+
+    def set(self, cfg: TriggerControlCfg, process: bool = False) -> None:
+        self.enable_channel_0.set(cfg.enable_channel_0, process=process)
+        self.enable_channel_1.set(cfg.enable_channel_1, process=process)
+        self.enable_threshold.set(cfg.enable_threshold, process=process)
+        self.enable_time_over_threshold.set(
+            cfg.enable_time_over_threshold, process=process
         )
 
     def to_cfg(self) -> TriggerControlCfg:

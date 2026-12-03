@@ -1,12 +1,9 @@
-from dataclasses import dataclass, fields, replace
-from typing import Final
 
 import numpy as np
 import numpy.typing as npt
 
 from ._register import Register
-from ._unpacker import UnpackNumpyArray, UnpackIntEnum, Access
-
+from ._unpacker import Access, UnpackNumpyArray
 
 ###############################################################################
 # Unpackers

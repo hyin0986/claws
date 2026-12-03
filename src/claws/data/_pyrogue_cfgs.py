@@ -1,16 +1,20 @@
 from dataclasses import dataclass, field
 from datetime import timedelta
+from pathlib import Path
 
 from claws.definitions import (
     DEVICE_ADCS,
     DEVICE_MAX_BUFFER_SIZE,
     DEVICE_MEM_MAP_OFFSET,
     DEVICE_SAMPLE_RATE_HZ,
+    IOC_ABORT_DUMP_DIRECTORY,
+    IOC_PREFIX,
     ROGUE_ADC_BASE_PORT,
     ROGUE_DEFAULT_ZMQ_BASE_PORT,
     ROGUE_MEM_MAP_PORT,
+    ROGUE_ROOT_NAME,
+    ROGUE_TIMEOUT,
     ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES,
-    ZQM_CLIENT_PREFIX,
     get_adc_stream_ports,
 )
 
@@ -47,12 +51,19 @@ class DeviceCfg:
 
 @dataclass(slots=True, frozen=True)
 class RootCfg:
-    name: str | None = ZQM_CLIENT_PREFIX
+    name: str = ROGUE_ROOT_NAME
     description: str = ""
     expand: bool = True
-    timeout: float = 1.0
+    timeout: float = ROGUE_TIMEOUT
     initRead: bool = True
     initWrite: bool = False
-    pollEn: bool = True
+    pollEn: bool = False
     maxLog: int = 1000
     unifyLogs: bool = False
+
+
+@dataclass
+class IOCCfg:
+    prefix: str = IOC_PREFIX
+    dump_directory: Path = Path(IOC_ABORT_DUMP_DIRECTORY)
+    print_pv_names: bool = False

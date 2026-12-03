@@ -53,8 +53,12 @@ async def run() -> None:
     )
     trigger_regs = device.trigger_registers
     subs = {
-        **adc_0_threshold_pvs.to_sub(enable_cfg_writes, trigger_regs.thresholds[0]),
-        **adc_1_threshold_pvs.to_sub(enable_cfg_writes, trigger_regs.thresholds[1]),
+        **adc_0_threshold_pvs.to_sub(
+            enable_cfg_writes, trigger_regs.thresholds[0]
+        ),
+        **adc_1_threshold_pvs.to_sub(
+            enable_cfg_writes, trigger_regs.thresholds[1]
+        ),
     }
     sub_client = AsyncRogueSUBClient(
         cfg=ZMQClientCfg(timeout=timedelta(milliseconds=1000)),

@@ -21,8 +21,7 @@ from claws.data._trigger_cfg import (
     TriggerDirection,
 )
 from claws.definitions import ZQM_CLIENT_PREFIX
-from claws.ioc._tools import EnableWriteAccess, EnableWriteWrapper
-
+from claws.ioc._tools import EnableWriteAccess
 from claws.ioc._trigger_pvs import ThresholdTriggerPVs
 
 
@@ -226,7 +225,7 @@ async def test_write_read_sub_threshold_trigger(scans: int = 1000):
 
 @pytest.mark.asyncio
 async def test_pv_updates() -> None:
-    from softioc import builder, softioc, asyncio_dispatcher
+    from softioc import asyncio_dispatcher, builder, softioc
 
     loop = asyncio.get_running_loop()
     dispatcher = asyncio_dispatcher.AsyncioDispatcher(loop=loop)
@@ -238,9 +237,8 @@ async def test_pv_updates() -> None:
     registers = device.trigger_registers
 
     threshold_trigger_pvs = [
-        ThresholdTriggerPVs.with_prefix(
-            f"ADC{adc}:THR"
-        ) for adc in range(len(registers.thresholds))
+        ThresholdTriggerPVs.with_prefix(f"ADC{adc}:THR")
+        for adc in range(len(registers.thresholds))
     ]
 
     subs = [

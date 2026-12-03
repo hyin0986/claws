@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from enum import IntEnum
 from threading import Event
-from typing import Self
+from typing import Final, Self
 
 from claws.client._subscription_protocol import (
     SubResponse,
@@ -9,7 +9,7 @@ from claws.client._subscription_protocol import (
     SubStatus,
 )
 
-_ENUM_FIELDS: tuple[str, ...] = (
+_ENUM_FIELDS: Final[tuple[str, ...]] = (
     "ZRST",
     "ONST",
     "TWST",

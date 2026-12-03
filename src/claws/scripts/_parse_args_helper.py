@@ -1,13 +1,21 @@
 from argparse import ArgumentParser, Namespace
+from logging import getLogger
+from pathlib import Path
 from typing import Final
 
 from claws.definitions import (
+    IOC_ABORT_DUMP_DIRECTORY,
+    IOC_PREFIX,
     ROGUE_ADC_BASE_PORT,
     ROGUE_DEFAULT_ZMQ_BASE_PORT,
     ROGUE_DEFAULT_ZMQ_HOST,
     ROGUE_DEVICE_HOST,
     ROGUE_MEM_MAP_PORT,
+    ROGUE_ROOT_NAME,
+    ROGUE_TIMEOUT,
 )
+
+_LOG = getLogger(__name__)
 
 
 class ZMQArgs(Namespace):
@@ -80,5 +88,84 @@ def add_device_args(parser: ArgumentParser) -> ArgumentParser:
             "AXI stream base port of RedPitaya, "
             f"default {ROGUE_ADC_BASE_PORT}."
         ),
+    )
+    return parser
+
+
+class RootArgs(Namespace):
+    root_name: str
+    root_timeout: float
+
+
+_ROOT_DESCRIPTION: Final[str] = "Device Tree Configuration"
+
+
+def add_root_args(parser: ArgumentParser) -> ArgumentParser:
+    group = parser.add_argument_group(
+        title="Device Tree", description=_ROOT_DESCRIPTION
+    )
+
+    group.add_argument(
+        "--root_name",
+        default=ROGUE_ROOT_NAME,
+        type=str,
+        help=f"Device tree root node name also used as ZMQ path prefix, default '{ROGUE_ROOT_NAME}'.",
+    )
+    group.add_argument(
+        "--root_timeout",
+        default=ROGUE_TIMEOUT,
+        type=float,
+        help=f"Max. device communication timeout in seconds, default {ROGUE_TIMEOUT:0.02f}.",
+    )
+
+    return parser
+
+
+class IOCArgs(Namespace):
+    ioc_prefix: str
+    ioc_dump_directory: Path
+    ioc_print_pv_names: bool
+
+
+_IOC_DESCRIPTION = """blabla"""
+
+
+def _is_write_able_dir(arg) -> Path:
+    path = Path(arg)
+    test_file = path / ".__delete_me__"
+
+    try:
+        with test_file.open("w"):
+            ...
+    except OSError as err:
+        raise TypeError(
+            f"Abort dump directory {path!s} is not writeable!"
+        ) from err
+
+    test_file.unlink()
+    return path
+
+
+def add_ioc_args(parser: ArgumentParser) -> ArgumentParser:
+    group = parser.add_argument_group("IOC", description=_IOC_DESCRIPTION)
+    group.add_argument(
+        "--ioc_prefix",
+        type=str,
+        default=IOC_PREFIX,
+        help=f"PV prefix, default '{IOC_PREFIX}'!",
+    )
+    group.add_argument(
+        "--ioc_dump_directory",
+        type=_is_write_able_dir,
+        default=IOC_ABORT_DUMP_DIRECTORY,
+        help=(
+            "Abort dump directory path, "
+            f"default '{IOC_ABORT_DUMP_DIRECTORY!s}'"
+        ),
+    )
+    group.add_argument(
+        "--ioc_print_pv_names",
+        action="store_true",
+        help="if specified, the program will print PV names on start up.",
     )
     return parser
