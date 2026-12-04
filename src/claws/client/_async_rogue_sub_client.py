@@ -199,7 +199,6 @@ class AsyncRogueSUBClient:
 
         while not self._closed:
             updates = await self._sub_socket.recv_pyobj()
-            print(updates)
 
             if not isinstance(updates, dict):
                 _LOG.warning(
@@ -209,9 +208,7 @@ class AsyncRogueSUBClient:
                 continue
 
             self._is_connected = True
-            await self._spawn_tasks(
-                cast(dict[str, SubResponse[object]], updates)
-            )
+            await self._spawn_tasks(cast(dict[str, SubResponse[object]], updates))
 
     async def _listen(self) -> None:
         """Receive and dispatch published register updates.

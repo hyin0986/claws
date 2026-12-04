@@ -3,7 +3,6 @@ from ._states import (
     StateAborting,
     StateConfiguring,
     StateExiting,
-    StateReady,
     StateStarting,
     StateStopping,
 )
@@ -13,7 +12,7 @@ class RequestConfigure:
     async def process(self, state: State) -> StateConfiguring | State:
         if StateEnum.IDLE != state.get_enum():
             return state
-        return StateReady(state.get_cfg())
+        return StateConfiguring(state.get_cfg())
 
 
 class RequestStart:

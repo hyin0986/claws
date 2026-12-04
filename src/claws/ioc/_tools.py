@@ -66,6 +66,8 @@ class EnableWriteAccess:
 class AccessContext:
     def __init__(self, access: EnableWriteAccess):
         self._access = access
+
+        # get current state
         self._access_granted = access.validate_write(None, None)
 
     def __enter__(self) -> Self:

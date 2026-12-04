@@ -47,7 +47,6 @@ class SubIntEnum[T: IntEnum]:
             self.pv.set(response.value)
 
     async def update_status(self, status: SubStatus) -> None:
-        print("status:", status)
         if status == SubStatus.CONNECTED:
             return
 
