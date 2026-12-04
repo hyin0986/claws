@@ -4,7 +4,7 @@ from typing import Self
 from claws.data._fsm_cfg import Device, FSMCfg, PVs
 from claws.errors import AsyncRogueClientError
 
-from ._fsm import State, StateEnum
+from ._fsm import StateEnum
 
 _LOG = getLogger(__name__)
 
@@ -101,8 +101,8 @@ class StateExited:
 
 async def _read_pv_update_device(pvs: PVs, device: Device) -> None:
     trg_ctrl = pvs.trigger_control.to_cfg()
-    trg_thrs = [thr.to_cfg for thr in pvs.threshold_triggers]
-    trg_tots = [tot.to_cfg for tot in pvs.time_over_threshold_triggers]
+    trg_thrs = [thr.to_cfg() for thr in pvs.threshold_triggers]
+    trg_tots = [tot.to_cfg() for tot in pvs.time_over_threshold_triggers]
 
     for adc, thr in enumerate(trg_thrs):
         await device.set_threshold_trigger(adc, thr)
@@ -126,7 +126,9 @@ class StateConfiguring:
     async def run(self) -> StateReady | StateIdle | StateError:
         self._cfg.enable_cfg_write_access.enable_writes(True)
         try:
-            _read_pv_update_device(self._cfg.pvs, self._cfg.clients.device)
+            await _read_pv_update_device(
+                self._cfg.pvs, self._cfg.clients.device
+            )
         except AsyncRogueClientError:
             _LOG.exception("Failed to configure device!")
             return StateError(self._cfg)
@@ -148,7 +150,9 @@ class StateStarting:
     async def run(self) -> StateRunning | StateReady | StateError:
         self._cfg.enable_cfg_write_access.enable_writes(False)
         try:
-            _read_pv_update_device(self._cfg.pvs, self._cfg.clients.device)
+            await _read_pv_update_device(
+                self._cfg.pvs, self._cfg.clients.device
+            )
         except AsyncRogueClientError:
             _LOG.exception("Failed to configure device!")
             return StateError(self._cfg)
@@ -168,7 +172,7 @@ class StateStopping:
         return self._cfg
 
     async def run(self) -> StateIdle | StateError:
-        self._cfg.enable_cfg_write_access(True)
+        self._cfg.enable_cfg_write_access.enable_writes(True)
         return StateIdle(self._cfg)
 
 
@@ -185,7 +189,7 @@ class StateAborting:
         return self._cfg
 
     async def run(self) -> StateIdle | StateError:
-        self._cfg.enable_cfg_write_access(True)
+        self._cfg.enable_cfg_write_access.enable_writes(True)
         return StateIdle(self._cfg)
 
 
@@ -203,27 +207,3 @@ class StateExiting:
 
     async def run(self) -> Self:
         return self
-
-
-class RequestConfigure:
-    async def process(self, state: State) -> StateConfiguring | State:
-        if StateEnum.IDLE != state.get_enum():
-            return state
-        return StateReady(state.get_cfg())
-
-
-class RequestStart:
-    async def process(self, state: State) -> StateStarting | State:
-        if StateEnum.READY != state.get_enum():
-            return state
-        return StateStarting(state.get_cfg())
-
-
-class RequestAbort:
-    async def process(self, state: State) -> StateAborting:
-        return StateAborting(state.get_cfg())
-
-
-class RequestExit:
-    async def process(self, state: State) -> StateExiting:
-        return StateExiting(state.get_cfg())

@@ -2,24 +2,26 @@ import asyncio
 from argparse import ArgumentParser
 from datetime import timedelta
 
-from softioc import softioc, builder, asyncio_dispatcher
+from softioc import asyncio_dispatcher, builder, softioc
 
-from claws.data import FSMCfg, PVs, Clients
-from claws.client import Device, AsyncRogueSUBClient, AsyncRogueREQClient
+from claws.client import AsyncRogueREQClient, AsyncRogueSUBClient, Device
+from claws.data import Clients, FSMCfg, PVs
+from claws.data._pyrogue_cfgs import IOCCfg, RootCfg, ZMQClientCfg
 from claws.ioc import (
     EnableWriteAccess,
     ThresholdTriggerPVs,
     TimeOverThresholdTriggerPVs,
     TriggerControlPVs,
+    FSMPVs,
 )
-from claws.data._pyrogue_cfgs import RootCfg, ZMQClientCfg, IOCCfg
+from claws.fsm._run_fsm import run_fsm
 
 from ._parse_args_helper import (
-    ZMQArgs,
     IOCArgs,
     RootArgs,
-    add_root_args,
+    ZMQArgs,
     add_ioc_args,
+    add_root_args,
     add_zmq_args,
 )
 
@@ -35,18 +37,73 @@ def parse_args() -> _Args:
     return parser.parse_args(namespace=_Args())
 
 
-async def run(
+async def _initialize(
     root_cfg: RootCfg, zmq_cfg: ZMQClientCfg, ioc_cfg: IOCCfg
-) -> None:
-    loop = asyncio.get_running_loop()
-    dispatcher = asyncio_dispatcher.AsyncioDispatcher(loop=loop)
-    builder.SetDeviceName(ioc_cfg.prefix)
+) -> tuple[FSMPVs, FSMCfg]:
+    enable_cfg_writes = EnableWriteAccess()  # configuration write access
+    enable_cfg_writes.enable_writes(True)
 
     device = Device(
         prefix=root_cfg.name,
         client=AsyncRogueREQClient(zmq_cfg),
     )
-    enable_cfg_writes = EnableWriteAccess()
+    # configuration
+    trigger_registers = device.trigger_registers
+
+    pvs = PVs(
+        trigger_control=TriggerControlPVs.with_prefix(f"{ioc_cfg.prefix}:TRG"),
+        threshold_triggers=[
+            ThresholdTriggerPVs.with_prefix(
+                f"{ioc_cfg.prefix}:TRG:ADC{adc}:THR"
+            )
+            for adc in range(len(trigger_registers.thresholds))
+        ],
+        time_over_threshold_triggers=[
+            TimeOverThresholdTriggerPVs.with_prefix(
+                f"{ioc_cfg.prefix}:TRG:ADC{adc}:TOT"
+            )
+            for adc in range(len(trigger_registers.time_over_thresholds))
+        ],
+    )
+
+    subs = pvs.trigger_control.to_sub(
+        enable_cfg_writes, trigger_registers.control
+    )
+    for pv, trg in zip(pvs.threshold_triggers, trigger_registers.thresholds):
+        subs.update(pv.to_sub(enable_cfg_writes, trg))
+
+    for pv, tot in zip(
+        pvs.time_over_threshold_triggers,
+        trigger_registers.time_over_thresholds,
+    ):
+        subs.update(pv.to_sub(enable_cfg_writes, trg))
+    fsm_pvs = FSMPVs.with_prefix(ioc_cfg.prefix)
+
+    sub_client = AsyncRogueSUBClient(zmq_cfg, subs=subs)
+    fsm_cfg = FSMCfg(
+        clients=Clients(subscription=sub_client, device=device),
+        pvs=pvs,
+        enable_cfg_write_access=enable_cfg_writes,
+    )
+
+    return fsm_pvs, fsm_cfg
+
+
+async def run(
+    root_cfg: RootCfg, zmq_cfg: ZMQClientCfg, ioc_cfg: IOCCfg
+) -> None:
+    loop = asyncio.get_running_loop()
+    dispatcher = asyncio_dispatcher.AsyncioDispatcher(loop=loop)
+
+    fsm_pvs, fsm_cfg = await _initialize(root_cfg, zmq_cfg, ioc_cfg)
+
+    builder.LoadDatabase()
+    softioc.iocInit(dispatcher)
+    if ioc_cfg.print_pv_names:
+        softioc.dbl()
+
+    async with fsm_cfg.clients.device, fsm_cfg.clients.subscription:
+        await run_fsm(fsm_cfg, fsm_pvs)
 
 
 def main() -> None:
@@ -62,6 +119,7 @@ def main() -> None:
         dump_directory=args.ioc_dump_directory,
         print_pv_names=args.ioc_print_pv_names,
     )
+    asyncio.run(run(roof_cfg, zmq_cfg, ioc_cfg))
 
 
 if __name__ == "__main__":

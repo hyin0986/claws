@@ -1,3 +1,4 @@
+from ._fsm_pvs import FSMPVs
 from ._tools import (
     AccessContext,
     EnableWriteAccess,
@@ -14,6 +15,7 @@ __all__ = [
     "AccessContext",
     "EnableWriteAccess",
     "EnableWriteWrapper",
+    "FSMPVs",
     "ThresholdTriggerPVs",
     "TimeOverThresholdTriggerPVs",
     "TriggerControlPVs",

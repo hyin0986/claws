@@ -22,8 +22,7 @@ class RequestEnum(IntEnum):
     START = 2
     STOP = 3
     ABORT = 4
-    DUMP = 5
-    EXIT = 6
+    EXIT = 5
 
 
 class State[StateCfgType](Protocol):
@@ -45,6 +44,9 @@ class FSM:
 
     def __init__(self, state: State) -> None:
         self._state: State = state
+
+    def current_state_enum(self) -> StateEnum:
+        return self._state.get_enum()
 
     async def run(self) -> StateEnum:
         self._state = await self._state.run()
