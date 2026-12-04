@@ -119,7 +119,7 @@ def main() -> None:
     ioc_cfg = IOCCfg(
         prefix=args.ioc_prefix,
         dump_directory=args.ioc_dump_directory,
-        print_pv_names=args.ioc_print_pv_names,
+        print_pv_names=True,
     )
     asyncio.run(run(roof_cfg, zmq_cfg, ioc_cfg))
 

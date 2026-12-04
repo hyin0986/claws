@@ -81,5 +81,6 @@ async def run_fsm(
             fsm_pvs.request.set(RequestEnum.PROCESSED)
 
         cur_state = await fsm.run()
+        await asyncio.sleep(0.1)
 
     await asyncio.sleep(exit_timeout.total_seconds())

@@ -198,17 +198,29 @@ class AsyncRogueSUBClient:
         assert self._sub_socket is not None
 
         while not self._closed:
-            updates = await self._sub_socket.recv_pyobj()
+            try:
+                updates = await self._sub_socket.recv_pyobj()
+                if not isinstance(updates, dict):
+                    _LOG.warning(
+                        "Unexpected SUB message type: %s",
+                        type(updates).__name__,
+                    )
+                    continue
 
-            if not isinstance(updates, dict):
-                _LOG.warning(
-                    "Unexpected SUB message type: %s",
-                    type(updates).__name__,
-                )
-                continue
-
-            self._is_connected = True
-            await self._spawn_tasks(cast(dict[str, SubResponse[object]], updates))
+                self._is_connected = True
+                updates = {path: value for path, value in updates.items() if path in self._subscriptions}
+                if len(updates) != 0:
+                    print(updates)
+                    await self._spawn_tasks(cast(dict[str, SubResponse[object]], updates))
+            except zmq.ZMQError:
+                if not self._closed:
+                    _LOG.exception("SUB socket failed")
+                    self._is_connected = False
+            except asyncio.CancelledError:
+                raise
+            except Exception:  # noqa: BLE001
+                _LOG.exception("Unexpected SUB listener failure")
+                self._is_connected = False
 
     async def _listen(self) -> None:
         """Receive and dispatch published register updates.
@@ -220,13 +232,6 @@ class AsyncRogueSUBClient:
             await self._event_loop()
         except asyncio.CancelledError:
             raise
-        except zmq.ZMQError:
-            if not self._closed:
-                _LOG.exception("SUB socket failed")
-                self._is_connected = False
-        except Exception:  # noqa: BLE001
-            _LOG.exception("Unexpected SUB listener failure")
-            self._is_connected = False
 
     async def _update_subscription(
         self,
