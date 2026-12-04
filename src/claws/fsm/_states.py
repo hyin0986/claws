@@ -1,8 +1,9 @@
 from logging import getLogger
 from typing import Self
 
-from claws.data._fsm_cfg import Device, FSMCfg, PVs
+from claws.client import Device
 from claws.errors import AsyncRogueClientError
+from claws.fsm import FSMCfg, PVs
 
 from ._fsm import StateEnum
 

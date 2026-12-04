@@ -5,8 +5,8 @@ from datetime import timedelta
 from softioc import asyncio_dispatcher, builder, softioc
 
 from claws.client import AsyncRogueREQClient, AsyncRogueSUBClient, Device
-from claws.data import Clients, FSMCfg, PVs
 from claws.data._pyrogue_cfgs import IOCCfg, RootCfg, ZMQClientCfg
+from claws.fsm import Clients, FSMCfg, PVs
 from claws.fsm._run_fsm import run_fsm
 from claws.ioc import (
     EnableWriteAccess,
@@ -16,7 +16,7 @@ from claws.ioc import (
     TriggerControlPVs,
 )
 
-from ._parse_args_helper import (
+from claws.scripts._parse_args_helper import (
     IOCArgs,
     RootArgs,
     ZMQArgs,
@@ -76,7 +76,7 @@ async def _initialize(
         pvs.time_over_threshold_triggers,
         trigger_registers.time_over_thresholds,
     ):
-        subs.update(pv.to_sub(enable_cfg_writes, trg))
+        subs.update(pv.to_sub(enable_cfg_writes, tot))
     fsm_pvs = FSMPVs.with_prefix(ioc_cfg.prefix)
 
     sub_client = AsyncRogueSUBClient(zmq_cfg, subs=subs)

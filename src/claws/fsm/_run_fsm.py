@@ -2,7 +2,7 @@ import asyncio
 from datetime import timedelta
 from typing import Final
 
-from claws.data._fsm_cfg import FSMCfg
+from claws.fsm._fsm_cfg import FSMCfg
 from claws.ioc._fsm_pvs import FSMPVs
 
 from ._fsm import FSM, Request, RequestEnum, StateEnum

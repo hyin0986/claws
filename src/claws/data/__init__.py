@@ -1,4 +1,3 @@
-from ._fsm_cfg import Clients, FSMCfg, PVs
 from ._pyrogue_cfgs import DeviceCfg, RootCfg, ZMQCfg
 from ._trigger_cfg import (
     Enabled,

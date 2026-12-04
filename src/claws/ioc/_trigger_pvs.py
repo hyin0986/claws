@@ -1,4 +1,4 @@
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from enum import IntEnum
 
 from softioc import alarm, builder
@@ -53,13 +53,9 @@ class SubIntEnum[T: IntEnum]:
 
         self._com_error = True
         if status == SubStatus.ERROR:
-            self.pv.set_alarm(
-                severity=alarm.INVALID_ALARM, alarm=alarm.COMM_ALARM
-            )
+            self.pv.set_alarm(severity=alarm.INVALID_ALARM, alarm=alarm.COMM_ALARM)
         elif status == SubStatus.DISCONNECTED:
-            self.pv.set_alarm(
-                severity=alarm.INVALID_ALARM, alarm=alarm.TIMEOUT_ALARM
-            )
+            self.pv.set_alarm(severity=alarm.INVALID_ALARM, alarm=alarm.TIMEOUT_ALARM)
 
 
 @dataclass(slots=True)
@@ -157,9 +153,7 @@ class ThresholdTriggerPVs:
     ) -> None:
         self.trigger_threshold.set(cfg.trigger_threshold, process=process)
         self.release_threshold.set(cfg.release_threshold, process=process)
-        self.enable_release_threshold.set(
-            cfg.enable_release_threshold, process=process
-        )
+        self.enable_release_threshold.set(cfg.enable_release_threshold, process=process)
         self.arm.set(cfg.arm, process=process)
         self.keep_arming.set(cfg.keep_rearming, process=process)
         self.trigger_direction.set(cfg.trigger_direction, process=process)
@@ -168,9 +162,7 @@ class ThresholdTriggerPVs:
         return ThresholdTriggerCfg(
             trigger_threshold=self.trigger_threshold.get(),
             release_threshold=self.release_threshold.get(),
-            enable_release_threshold=Enabled(
-                self.enable_release_threshold.get()
-            ),
+            enable_release_threshold=Enabled(self.enable_release_threshold.get()),
             arm=Enabled(self.arm.get()),
             keep_rearming=Enabled(self.keep_arming.get()),
             trigger_direction=TriggerDirection(self.trigger_direction.get()),
@@ -179,8 +171,7 @@ class ThresholdTriggerPVs:
     def to_sub(
         self,
         access: EnableWriteAccess | None,
-        registers: ThresholdTriggerRegisters
-        | TimeOverThresholdTriggerRegisters,
+        registers: ThresholdTriggerRegisters | TimeOverThresholdTriggerRegisters,
     ) -> dict[
         Register,
         SubscriptionProtocol[int] | SubscriptionProtocol[int | IntEnum | str],
@@ -216,14 +207,18 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
         prefix: str, access: EnableWriteAccess | None = None
     ) -> "TimeOverThresholdTriggerPVs":
         validate = access.validate_write if access is not None else None
+        base = ThresholdTriggerPVs.with_prefix(prefix, access=access)
         return TimeOverThresholdTriggerPVs(
-            **asdict(ThresholdTriggerPVs.with_prefix(prefix, access)),
+            **{
+                field.name: getattr(base, field.name)
+                for field in fields(ThresholdTriggerPVs)
+            },
             duration_threshold=builder.longOut(
                 f"{prefix}:DUR",
                 EGU="clock cycles",
                 MDEL=0,
                 LOPR=0,
-                HOPR=0xFFFFFFFF,
+                HOPR=0xFFFF,
                 validate=validate,
             ),
         )
@@ -246,8 +241,7 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
     def to_sub(
         self,
         access: EnableWriteAccess | None,
-        registers: ThresholdTriggerRegisters
-        | TimeOverThresholdTriggerRegisters,
+        registers: ThresholdTriggerRegisters | TimeOverThresholdTriggerRegisters,
     ) -> dict[
         Register,
         SubscriptionProtocol[int] | SubscriptionProtocol[int | IntEnum | str],
@@ -311,9 +305,7 @@ class TriggerControlPVs:
     def to_cfg(self) -> TriggerControlCfg:
         return TriggerControlCfg(
             enable_threshold=Enabled(self.enable_threshold.get()),
-            enable_time_over_threshold=Enabled(
-                self.enable_time_over_threshold.get()
-            ),
+            enable_time_over_threshold=Enabled(self.enable_time_over_threshold.get()),
             enable_channel_0=Enabled(self.enable_channel_0.get()),
             enable_channel_1=Enabled(self.enable_channel_1.get()),
         )
