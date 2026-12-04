@@ -54,7 +54,8 @@ class IntEnumSub[T: IntEnum]:
             self.value = enum_type[value.value]
             return
         assert False, (
-            f"Invalid Enum Type! Got: '{value.value}' typed as '{type(value.value).__name__}'!"
+            f"Invalid Enum Type! Got: '{value.value}' typed as "
+            f"'{type(value.value).__name__}'!"
         )
 
     async def update_status(self, status: SubStatus) -> None:

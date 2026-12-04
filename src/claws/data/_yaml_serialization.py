@@ -6,6 +6,7 @@ from dataclasses import fields, is_dataclass
 from io import BytesIO
 from types import TracebackType
 from typing import Any, BinaryIO, Final, Self
+from pathlib import Path
 
 import numpy as np
 import numpy.typing as npt
@@ -14,6 +15,11 @@ import yaml
 from claws.errors import YAMLError
 
 from ._pr_node import ArrayLeafNode, EnumLeafNode, LeafNode
+from claws.data import (
+    TriggerControlCfg,
+    ThresholdTriggerCfg,
+    TimeOverThresholdTriggerCfg,
+)
 
 LZMA_FORMAT: Final[int] = lzma.FORMAT_XZ
 _CRC_CHECK: Final[int] = lzma.CHECK_CRC64
@@ -97,7 +103,9 @@ def _construct_numpy_array(
     return np.frombuffer(binary_data, dtype=dtype).reshape(shape)
 
 
-def _represent_dataclass(dumper: "CLAWSCSafeDumper", data: Any) -> yaml.MappingNode:
+def _represent_dataclass(
+    dumper: "CLAWSCSafeDumper", data: Any
+) -> yaml.MappingNode:
     """Defines how to dump a dataclass object.
 
     Parameters
@@ -113,8 +121,12 @@ def _represent_dataclass(dumper: "CLAWSCSafeDumper", data: Any) -> yaml.MappingN
         the representation in abstract yaml DOM.
     """
     assert is_dataclass(data)
-    field_dict = {field.name: getattr(data, field.name) for field in fields(data)}
-    return dumper.represent_mapping(_type_tag_generator(type(data)), field_dict)
+    field_dict = {
+        field.name: getattr(data, field.name) for field in fields(data)
+    }
+    return dumper.represent_mapping(
+        _type_tag_generator(type(data)), field_dict
+    )
 
 
 def _construct_dataclass(
@@ -150,6 +162,9 @@ REPRESENTER_MAP: Final[
     LeafNode: _represent_dataclass,
     ArrayLeafNode: _represent_dataclass,
     EnumLeafNode: _represent_dataclass,
+    TriggerControlCfg: _represent_dataclass,
+    ThresholdTriggerCfg: _represent_dataclass,
+    TimeOverThresholdTriggerCfg: _represent_dataclass,
 }
 """Mapping custom yaml representation based on the type."""
 
@@ -160,6 +175,11 @@ CONSTRUCTOR_MAP: Final[
     LeafNode: _construct_dataclass(LeafNode),
     ArrayLeafNode: _construct_dataclass(ArrayLeafNode),
     EnumLeafNode: _construct_dataclass(EnumLeafNode),
+    TriggerControlCfg: _construct_dataclass(TriggerControlCfg),
+    ThresholdTriggerCfg: _construct_dataclass(ThresholdTriggerCfg),
+    TimeOverThresholdTriggerCfg: _construct_dataclass(
+        TimeOverThresholdTriggerCfg
+    ),
 }
 """Mapping custom yaml construction based on the given type."""
 
@@ -213,15 +233,18 @@ class YAMLFile:
     _compress: bool = True
     """If the output should be compressed, default True."""
 
-    _io: BinaryIO | None = None
+    _io: BytesIO | None = None
     """Internal buffer"""
 
-    _output_stream: BytesIO
+    _output_stream: BinaryIO
     """output file path"""
 
-    def __init__(self, stream: BinaryIO, compress: bool = True):
+    def __init__(self, stream: BinaryIO | Path, compress: bool = True):
         self._compress = compress
-        self._output_stream = stream
+        if isinstance(stream, Path):
+            self._output_stream = stream.open("wb")
+        else:
+            self._output_stream = stream
 
         # register the data class etc here but in a helper function
 
@@ -242,10 +265,10 @@ class YAMLFile:
 
         The actual file operation is done at close().
         """
-        self._io = BytesIO()
+        self._io: BytesIO = BytesIO()
 
     def close(self) -> None:
-        """Dumpes the internal buffer to file.
+        """Dumps the internal buffer to file.
 
         Raises
         ------
@@ -261,6 +284,7 @@ class YAMLFile:
             raise YAMLError("Failed to save data to YAML file!") from err
         finally:
             self._io.close()
+            self._output_stream.close()
 
     def write(self, nodes: list[LeafNode]) -> None:
         """Dumps the given result and beam dump as yam into a internal buffer.
@@ -270,7 +294,9 @@ class YAMLFile:
         OutputError
             If there is a compression error.
         """
-        assert self._io is not None, "Using YAMLFile.write() before YAMLFile.open()!"
+        assert self._io is not None, (
+            "Using YAMLFile.write() before YAMLFile.open()!"
+        )
 
         try:
             payload = yaml.dump(
@@ -278,7 +304,9 @@ class YAMLFile:
                 Dumper=CLAWSCSafeDumper,
             ).encode("utf-8")
         except yaml.YAMLError as err:
-            raise YAMLError("Failed to convert the given data to yaml!") from err
+            raise YAMLError(
+                "Failed to convert the given data to yaml!"
+            ) from err
 
         if self._compress:
             try:
