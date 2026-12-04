@@ -172,9 +172,9 @@ class StateStopping:
     def get_cfg(self) -> FSMCfg:
         return self._cfg
 
-    async def run(self) -> StateIdle | StateError:
+    async def run(self) -> StateReady | StateError:
         self._cfg.enable_cfg_write_access.enable_writes(True)
-        return StateIdle(self._cfg)
+        return StateReady(self._cfg)
 
 
 class StateAborting:
@@ -206,5 +206,5 @@ class StateExiting:
     def get_cfg(self) -> FSMCfg:
         return self._cfg
 
-    async def run(self) -> Self:
-        return self
+    async def run(self) -> StateExited:
+        return StateExited(self._cfg)
