@@ -12,7 +12,7 @@ import zmq
 import zmq.asyncio
 
 from claws.data._pyrogue_cfgs import ZMQClientCfg
-from claws.errors import AsyncRougeSUBError
+from claws.errors import AsyncRogueSUBError
 
 from ._register import Register
 from ._subscription_protocol import (
@@ -138,12 +138,12 @@ class AsyncRogueSUBClient:
 
         Raises
         ------
-        AsyncRougeSUBError
+        AsyncRogueSUBError
             If the client has already been closed.
         """
         async with self._lock:
             if self._closed:
-                raise AsyncRougeSUBError("Client has been closed!")
+                raise AsyncRogueSUBError("Client has been closed!")
 
             if self._sub_socket is None:
                 self._sub_socket = _create_sub_socket(
@@ -209,9 +209,7 @@ class AsyncRogueSUBClient:
                 continue
 
             self._is_connected = True
-            await self._spawn_tasks(
-                cast(dict[str, SubResponse[object]], updates)
-            )
+            await self._spawn_tasks(cast(dict[str, SubResponse[object]], updates))
 
     async def _listen(self) -> None:
         """Receive and dispatch published register updates.

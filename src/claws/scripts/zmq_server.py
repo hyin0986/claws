@@ -1,5 +1,6 @@
 import argparse
 from pathlib import Path
+from typing import BinaryIO, cast
 
 import pyrogue
 
@@ -60,7 +61,10 @@ def parse_args() -> _Arguments:
 
 
 def _dump_variables(path: Path, variables: list[LeafNode]) -> None:
-    with path.open("wb") as file, YAMLFile(file, compress=False) as serializer:
+    with (
+        cast(BinaryIO, path.open("wb")) as file,
+        YAMLFile(file, compress=False) as serializer,
+    ):
         serializer.write(variables)
 
 

@@ -13,7 +13,7 @@ import zmq
 import zmq.asyncio
 
 from claws.data._pyrogue_cfgs import ZMQClientCfg
-from claws.errors import AsyncRougeREQError, AsyncRougeTimeoutError
+from claws.errors import AsyncRogueREQError, AsyncRogueTimeoutError
 
 from ._register import Register
 
@@ -161,17 +161,15 @@ class AsyncRogueREQClient:
 
         Raises
         ------
-        AsyncRougeREQError
+        AsyncRogueREQError
             If the client has already been closed.
         """
         async with self._lock:
             if self._closed:
-                raise AsyncRougeREQError("Client has been closed!")
+                raise AsyncRogueREQError("Client has been closed!")
 
             if self._request_socket is None:
-                self._request_socket = _create_req_socket(
-                    self._context, self._cfg
-                )
+                self._request_socket = _create_req_socket(self._context, self._cfg)
 
         return self
 
@@ -205,15 +203,12 @@ class AsyncRogueREQClient:
         is reached.
         """
         self._consecutive_failures += (
-            1
-            if self._consecutive_failures < self._cfg.max_consecutive_failures
-            else 0
+            1 if self._consecutive_failures < self._cfg.max_consecutive_failures else 0
         )
 
         if (
             self._is_connected
-            and self._consecutive_failures
-            >= self._cfg.max_consecutive_failures
+            and self._consecutive_failures >= self._cfg.max_consecutive_failures
         ):
             self._is_connected = False
             _LOG.warning(
@@ -254,16 +249,16 @@ class AsyncRogueREQClient:
 
         Raises
         ------
-        AsyncRougeREQError
+        AsyncRogueREQError
             If the client is not connected or ZeroMQ communication fails.
-        AsyncRougeTimeoutError
+        AsyncRogueTimeoutError
             If the request exceeds the configured timeout.
         asyncio.CancelledError
             If the calling task is cancelled.
         """
         async with self._lock:
             if self._closed or self._request_socket is None:
-                raise AsyncRougeREQError("Client is not connected")
+                raise AsyncRogueREQError("Client is not connected")
 
             try:
                 async with asyncio.timeout(self._cfg.timeout.total_seconds()):
@@ -281,7 +276,7 @@ class AsyncRogueREQClient:
                 self._record_failure()
                 self._reset_request_socket()
 
-                raise AsyncRougeTimeoutError(
+                raise AsyncRogueTimeoutError(
                     f"Request timed out for {register!s}"
                 ) from error
 
@@ -289,13 +284,11 @@ class AsyncRogueREQClient:
                 self._record_failure()
                 self._reset_request_socket()
 
-                raise AsyncRougeREQError(
+                raise AsyncRogueREQError(
                     f"ZeroMQ communication failed for {register!s}"
                 ) from error
 
-    async def get_value[ValueType](
-        self, register: Register[ValueType]
-    ) -> bytes:
+    async def get_value[ValueType](self, register: Register[ValueType]) -> bytes:
         """Read a remote PyRogue register value.
 
         Parameters

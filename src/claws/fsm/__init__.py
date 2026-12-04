@@ -1,9 +1,11 @@
 from ._fsm import FSM, Request, RequestEnum, State, StateEnum
-from ._states import (
+from ._requests import (
     RequestAbort,
     RequestConfigure,
     RequestExit,
     RequestStart,
+)
+from ._states import (
     StateAborting,
     StateConfiguring,
     StateError,

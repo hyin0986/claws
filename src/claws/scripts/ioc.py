@@ -7,14 +7,14 @@ from softioc import asyncio_dispatcher, builder, softioc
 from claws.client import AsyncRogueREQClient, AsyncRogueSUBClient, Device
 from claws.data import Clients, FSMCfg, PVs
 from claws.data._pyrogue_cfgs import IOCCfg, RootCfg, ZMQClientCfg
+from claws.fsm._run_fsm import run_fsm
 from claws.ioc import (
     EnableWriteAccess,
+    FSMPVs,
     ThresholdTriggerPVs,
     TimeOverThresholdTriggerPVs,
     TriggerControlPVs,
-    FSMPVs,
 )
-from claws.fsm._run_fsm import run_fsm
 
 from ._parse_args_helper import (
     IOCArgs,

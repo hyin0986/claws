@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import fields, is_dataclass
 from io import BytesIO
 from types import TracebackType
-from typing import Any, Final, Self
+from typing import Any, BinaryIO, Final, Self
 
 import numpy as np
 import numpy.typing as npt
@@ -97,9 +97,7 @@ def _construct_numpy_array(
     return np.frombuffer(binary_data, dtype=dtype).reshape(shape)
 
 
-def _represent_dataclass(
-    dumper: "CLAWSCSafeDumper", data: Any
-) -> yaml.MappingNode:
+def _represent_dataclass(dumper: "CLAWSCSafeDumper", data: Any) -> yaml.MappingNode:
     """Defines how to dump a dataclass object.
 
     Parameters
@@ -115,12 +113,8 @@ def _represent_dataclass(
         the representation in abstract yaml DOM.
     """
     assert is_dataclass(data)
-    field_dict = {
-        field.name: getattr(data, field.name) for field in fields(data)
-    }
-    return dumper.represent_mapping(
-        _type_tag_generator(type(data)), field_dict
-    )
+    field_dict = {field.name: getattr(data, field.name) for field in fields(data)}
+    return dumper.represent_mapping(_type_tag_generator(type(data)), field_dict)
 
 
 def _construct_dataclass(
@@ -219,13 +213,13 @@ class YAMLFile:
     _compress: bool = True
     """If the output should be compressed, default True."""
 
-    _io: BytesIO | None = None
+    _io: BinaryIO | None = None
     """Internal buffer"""
 
     _output_stream: BytesIO
     """output file path"""
 
-    def __init__(self, stream: BytesIO, compress: bool = True):
+    def __init__(self, stream: BinaryIO, compress: bool = True):
         self._compress = compress
         self._output_stream = stream
 
@@ -276,9 +270,7 @@ class YAMLFile:
         OutputError
             If there is a compression error.
         """
-        assert self._io is not None, (
-            "Using YAMLFile.write() before YAMLFile.open()!"
-        )
+        assert self._io is not None, "Using YAMLFile.write() before YAMLFile.open()!"
 
         try:
             payload = yaml.dump(
@@ -286,9 +278,7 @@ class YAMLFile:
                 Dumper=CLAWSCSafeDumper,
             ).encode("utf-8")
         except yaml.YAMLError as err:
-            raise YAMLError(
-                "Failed to convert the given data to yaml!"
-            ) from err
+            raise YAMLError("Failed to convert the given data to yaml!") from err
 
         if self._compress:
             try:
