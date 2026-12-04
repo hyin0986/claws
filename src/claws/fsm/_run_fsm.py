@@ -30,11 +30,11 @@ async def _initialize_pvs(cfg: FSMCfg) -> None:
 
     for adc, thr_pvs in enumerate(cfg.pvs.threshold_triggers):
         thr = await cfg.clients.device.get_threshold_trigger(adc)
-        thr_pvs.set(thr)
+        thr_pvs.set(thr, process=False)
 
     for adc, tot_pvs in enumerate(cfg.pvs.time_over_threshold_triggers):
         tot = await cfg.clients.device.get_time_over_threshold_trigger(adc)
-        tot_pvs.set(tot)
+        tot_pvs.set(tot, process=False)
 
 
 def _create_request(cur_request: RequestEnum) -> Request | None:

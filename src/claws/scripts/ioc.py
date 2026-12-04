@@ -51,16 +51,18 @@ async def _initialize(
     trigger_registers = device.trigger_registers
 
     pvs = PVs(
-        trigger_control=TriggerControlPVs.with_prefix(f"{ioc_cfg.prefix}:TRG"),
+        trigger_control=TriggerControlPVs.with_prefix(
+            f"{ioc_cfg.prefix}:TRG", enable_cfg_writes
+        ),
         threshold_triggers=[
             ThresholdTriggerPVs.with_prefix(
-                f"{ioc_cfg.prefix}:TRG:ADC{adc}:THR"
+                f"{ioc_cfg.prefix}:TRG:ADC{adc}:THR", enable_cfg_writes
             )
             for adc in range(len(trigger_registers.thresholds))
         ],
         time_over_threshold_triggers=[
             TimeOverThresholdTriggerPVs.with_prefix(
-                f"{ioc_cfg.prefix}:TRG:ADC{adc}:TOT"
+                f"{ioc_cfg.prefix}:TRG:ADC{adc}:TOT", enable_cfg_writes
             )
             for adc in range(len(trigger_registers.time_over_thresholds))
         ],
@@ -115,7 +117,7 @@ def main() -> None:
         timeout=timedelta(seconds=1),
     )
     ioc_cfg = IOCCfg(
-        prefix=args.root_name,
+        prefix=args.ioc_prefix,
         dump_directory=args.ioc_dump_directory,
         print_pv_names=args.ioc_print_pv_names,
     )
