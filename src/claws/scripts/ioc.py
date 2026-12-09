@@ -40,7 +40,6 @@ from claws.scripts._parse_args_helper import (
 )
 from claws.tools import EnableWriteAccess, setup_logger
 
-
 setup_logger(log_file=None, log_level=logging.INFO)
 _LOG = logging.getLogger("IOC")
 
