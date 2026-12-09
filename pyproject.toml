@@ -1,0 +1,108 @@
+[build-system]
+requires = ["setuptools[core]", "setuptools-scm"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools_scm]
+# Versioning:
+#
+# Create an annotated release tag using:
+#   git tag -a v1.2.3 -m "Release v1.2.3"
+#
+# Git tag 'v1.2.3' (release) -> version '1.2.3'
+# [X] commits after tag 'v1.2.3' -> version '1.2.3.dev[X]'
+# Example: 5 commits after 'v1.2.3' -> version '1.2.3.dev5'
+version_scheme = "guess-next-dev"
+local_scheme = "no-local-version"
+
+[project]
+name = "claws"
+authors = [{ name = "claws", email = "/dev/null@belle2.org" }]
+license = "MIT"
+dynamic = ["version"]
+dependencies = ["python-dotenv", "pyyaml", "softioc", "aiofiles"]
+
+
+[tool.setuptools]
+package-dir = { "" = "src", "abort_trigger_daq_rpty_stmlb125_14" = "external/kek-abort-daq/firmware/python/abort_trigger_daq_rpty_stmlb125_14", "axi_soc_7000_core" = "external/kek-abort-daq/firmware/submodules/axi-soc-7000-core/python/axi_soc_7000_core" }
+packages = ["claws", "abort_trigger_daq_rpty_stmlb125_14", "axi_soc_7000_core"]
+
+
+[project.scripts]
+claws_server = "claws.scripts.zmq_server:main"
+claws_pydm = "claws.scripts.pydm_gui:main"
+claws_ioc = "claws.scripts.ioc:main"
+
+
+[tool.setuptools.package-data]
+"claws.resources.dotenvs" = ["*.env"]
+
+
+[project.optional-dependencies]
+dev = [
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "pytest-rerunfailures",
+    "sphinx",
+    "sphinx-copybutton",
+    "sphinx-design",
+    "numpydoc",
+    "sphinx_rtd_theme",
+    "sphinxcontrib-mermaid",
+    "ruff",
+    "build",
+    "scipy-stubs",
+    "types-PyYAML",
+    "pytest-asyncio",
+    "caproto",
+    "types-aiofiles",
+]
+
+
+[tool.ruff]
+exclude = [".git", ".mypy_cache", ".ruff_cache", ".venv", "external"]
+line-length = 79
+indent-width = 4
+
+[tool.ruff.lint]
+fixable = ["ALL"]
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-line-length = "dynamic"
+
+
+[tool.mypy]
+python_version = "3.12"
+show_error_codes = true
+exclude = [
+    ".venv",
+    "test",
+    "doc",
+    "check",
+    "data",
+    "hw_test",
+    "public",
+    "external",
+]
+
+
+[[tool.mypy.overrides]]
+ignore_missing_imports = true
+module = [
+    "rogue.*",
+    "pyrogue.*",
+    "abort_trigger_daq_rpty_stmlb125_14.*",
+    "axi_soc_7000_core.*",
+    "softioc.*",
+]
+
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=claws"

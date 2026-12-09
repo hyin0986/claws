@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Saved on 2026-12-07 13:10:03 by hyin-->
+<display version="2.0.0">
+  <name>trigger controil component</name>
+  <width>190</width>
+  <height>120</height>
+  <widget type="label" version="2.0.0">
+    <name>Label</name>
+    <text>Threshold:</text>
+    <width>80</width>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Label_1</name>
+    <text>TOT:</text>
+    <y>25</y>
+    <width>80</width>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Label_2</name>
+    <text>ADC 0:</text>
+    <y>50</y>
+    <width>80</width>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Label_3</name>
+    <text>ADC 1:</text>
+    <y>75</y>
+    <width>80</width>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Label_4</name>
+    <text>Trg. Del:</text>
+    <y>100</y>
+    <width>80</width>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>Combo Box</name>
+    <pv_name>$(PREFIX):ENTHR</pv_name>
+    <x>90</x>
+    <height>20</height>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>Combo Box_1</name>
+    <pv_name>$(PREFIX):ENTOT</pv_name>
+    <x>90</x>
+    <y>25</y>
+    <height>20</height>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>Combo Box_2</name>
+    <pv_name>$(PREFIX):ENCH0</pv_name>
+    <x>90</x>
+    <y>50</y>
+    <height>20</height>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>Combo Box_3</name>
+    <pv_name>$(PREFIX):ENCH1</pv_name>
+    <x>90</x>
+    <y>75</y>
+    <height>20</height>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>Text Entry</name>
+    <pv_name>$(PREFIX):TRG_DEL</pv_name>
+    <x>90</x>
+    <y>100</y>
+  </widget>
+</display>

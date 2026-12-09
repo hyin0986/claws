@@ -1,0 +1,172 @@
+import asyncio
+from argparse import ArgumentParser
+from dataclasses import replace
+from datetime import timedelta
+from string import Template
+
+from softioc import asyncio_dispatcher, builder, softioc
+
+from claws.client._async_rogue_req_client import AsyncRogueREQClient
+from claws.client._async_rogue_sub_client import AsyncRogueSUBClient
+from claws.client._device import Device
+from claws.client._device_sub_registers import WAVEFORM_REGISTER, WaveformSub
+from claws.client._register import Register
+from claws.client._subscription_protocol import SubscriptionProtocol
+from claws.data._fsm_cfg import Clients, FSMCfg, PVs
+from claws.data._pyrogue_cfgs import (
+    AbortDumpCfg,
+    IOCCfg,
+    RootCfg,
+    ZMQClientCfg,
+)
+from claws.fsm._run_fsm import RequestEnum, StateEnum, run_fsm
+from claws.io import Output
+from claws.ioc import (
+    FSMPVs,
+    ThresholdTriggerPVs,
+    TimeOverThresholdTriggerPVs,
+    TriggerControlPVs,
+)
+from claws.scripts._parse_args_helper import (
+    AbortDumpArgs,
+    IOCArgs,
+    RootArgs,
+    ZMQArgs,
+    add_abort_dump_args,
+    add_ioc_args,
+    add_root_args,
+    add_zmq_args,
+)
+from claws.tools import EnableWriteAccess
+
+
+class _Args(IOCArgs, ZMQArgs, RootArgs, AbortDumpArgs): ...
+
+
+def parse_args() -> _Args:
+    parser = ArgumentParser()
+    add_ioc_args(parser)
+    add_zmq_args(parser)
+    add_root_args(parser)
+    add_abort_dump_args(parser)
+    return parser.parse_args(namespace=_Args())
+
+
+async def _initialize(
+    root_cfg: RootCfg,
+    zmq_cfg: ZMQClientCfg,
+    ioc_cfg: IOCCfg,
+    dump_cfg: AbortDumpCfg,
+) -> tuple[FSMPVs, FSMCfg]:
+    enable_cfg_writes = EnableWriteAccess()  # configuration write access
+    enable_cfg_writes.enable_writes(True)
+
+    device = Device(
+        prefix=root_cfg.name,
+        client=AsyncRogueREQClient(zmq_cfg),
+    )
+    # configuration
+    trigger_registers = device.trigger_registers
+
+    pvs = PVs(
+        trigger_control=TriggerControlPVs.with_prefix(
+            f"{ioc_cfg.prefix}:TRG", enable_cfg_writes
+        ),
+        threshold_triggers=[
+            ThresholdTriggerPVs.with_prefix(
+                f"{ioc_cfg.prefix}:TRG:ADC{adc}:THR", enable_cfg_writes
+            )
+            for adc in range(len(trigger_registers.thresholds))
+        ],
+        time_over_threshold_triggers=[
+            TimeOverThresholdTriggerPVs.with_prefix(
+                f"{ioc_cfg.prefix}:TRG:ADC{adc}:TOT", enable_cfg_writes
+            )
+            for adc in range(len(trigger_registers.time_over_thresholds))
+        ],
+    )
+
+    waveform_subs = [
+        WaveformSub()
+        for adc in range(len(trigger_registers.time_over_thresholds))
+    ]
+    WAVEFORM_PATH = Template("${PARENT}.AdcProcessor[${ADC}].WaveformData")
+    subs: dict[Register, SubscriptionProtocol] = {  # type: ignore
+        replace(
+            WAVEFORM_REGISTER,
+            path=WAVEFORM_PATH.substitute(PARENT=root_cfg.name, ADC=adc),
+        ): wavefrom_sub
+        for adc, wavefrom_sub in enumerate(waveform_subs)
+    }
+    subs.update(
+        pvs.trigger_control.to_sub(
+            enable_cfg_writes, trigger_registers.control
+        )
+    )
+    for pv, trg in zip(pvs.threshold_triggers, trigger_registers.thresholds):
+        subs.update(pv.to_sub(enable_cfg_writes, trg))
+
+    for pv, tot in zip(
+        pvs.time_over_threshold_triggers,
+        trigger_registers.time_over_thresholds,
+    ):
+        subs.update(pv.to_sub(enable_cfg_writes, tot))
+
+    fsm_pvs = FSMPVs.with_prefix(ioc_cfg.prefix, state_enum=StateEnum, request_enum=RequestEnum)
+
+    sub_client = AsyncRogueSUBClient(zmq_cfg, subs=subs)
+    fsm_cfg = FSMCfg(
+        clients=Clients(subscription=sub_client, device=device),
+        pvs=pvs,
+        enable_cfg_write_access=enable_cfg_writes,
+        waveform_subs=waveform_subs,
+        output=Output.with_abort_dump_cfg(dump_cfg),
+    )
+
+    return fsm_pvs, fsm_cfg
+
+
+async def run(
+    root_cfg: RootCfg,
+    zmq_cfg: ZMQClientCfg,
+    ioc_cfg: IOCCfg,
+    dump_cfg: AbortDumpCfg,
+) -> None:
+    loop = asyncio.get_running_loop()
+    dispatcher = asyncio_dispatcher.AsyncioDispatcher(loop=loop)
+
+    fsm_pvs, fsm_cfg = await _initialize(root_cfg, zmq_cfg, ioc_cfg, dump_cfg)
+
+    builder.LoadDatabase()
+    softioc.iocInit(dispatcher)
+    if ioc_cfg.print_pv_names:
+        softioc.dbl()
+
+    async with fsm_cfg.clients.device, fsm_cfg.clients.subscription:
+        await run_fsm(fsm_cfg, fsm_pvs)
+
+
+def main() -> None:
+    args = parse_args()
+    roof_cfg = RootCfg(name=args.root_name, timeout=args.root_timeout)
+    zmq_cfg = ZMQClientCfg(
+        host=args.zmq_host,
+        port=args.zmq_base_port,
+        timeout=timedelta(seconds=1),
+    )
+    ioc_cfg = IOCCfg(
+        prefix=args.ioc_prefix,
+        print_pv_names=True,
+    )
+    dump_cfg = AbortDumpCfg(
+        prefix=args.dump_prefix,
+        directory=args.dump_directory,
+        file_date_format=args.dump_file_date_format,
+        file_timezone=args.dump_file_timezone,
+        file_compressed=args.dump_compressed,
+    )
+    asyncio.run(run(roof_cfg, zmq_cfg, ioc_cfg, dump_cfg))
+
+
+if __name__ == "__main__":
+    main()

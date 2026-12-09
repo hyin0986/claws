@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Saved on 2026-12-07 13:25:29 by hyin-->
+<display version="2.0.0">
+  <name>FSM Component</name>
+  <width>200</width>
+  <height>60</height>
+  <widget type="label" version="2.0.0">
+    <name>Label</name>
+    <text>State: </text>
+    <width>70</width>
+    <height>25</height>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Label_1</name>
+    <text>Request:</text>
+    <y>35</y>
+    <width>70</width>
+    <height>25</height>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="multi_state_led" version="2.0.0">
+    <name>LED (Multi State)</name>
+    <pv_name>$(PREFIX):STATE</pv_name>
+    <x>80</x>
+    <width>120</width>
+    <height>25</height>
+    <square>true</square>
+    <states>
+      <state>
+        <value>0</value>
+        <label>IDLE</label>
+        <color>
+          <color name="ActiveText" red="255" green="255" blue="0">
+          </color>
+        </color>
+      </state>
+      <state>
+        <value>1</value>
+        <label>READY</label>
+        <color>
+          <color name="ActiveText" red="255" green="255" blue="0">
+          </color>
+        </color>
+      </state>
+      <state>
+        <value>2</value>
+        <label>RUNNING</label>
+        <color>
+          <color name="OK" red="0" green="255" blue="0">
+          </color>
+        </color>
+      </state>
+      <state>
+        <value>3</value>
+        <label>ERROR</label>
+        <color>
+          <color name="MAJOR" red="255" green="0" blue="0">
+          </color>
+        </color>
+      </state>
+      <state>
+        <value>4</value>
+        <label>EXITED</label>
+        <color>
+          <color name="DISCONNECTED" red="200" green="0" blue="200" alpha="200">
+          </color>
+        </color>
+      </state>
+      <state>
+        <value>5</value>
+        <label>CONFIGURING</label>
+        <color>
+          <color name="ActiveText" red="255" green="255" blue="0">
+          </color>
+        </color>
+      </state>
+      <state>
+        <value>6</value>
+        <label>STARTING</label>
+        <color>
+          <color name="ActiveText" red="255" green="255" blue="0">
+          </color>
+        </color>
+      </state>
+      <state>
+        <value>7</value>
+        <label>STOPPING</label>
+        <color>
+          <color name="ActiveText" red="255" green="255" blue="0">
+          </color>
+        </color>
+      </state>
+      <state>
+        <value>8</value>
+        <label>ABORTING</label>
+        <color>
+          <color name="ActiveText" red="255" green="255" blue="0">
+          </color>
+        </color>
+      </state>
+      <state>
+        <value>9</value>
+        <label>EXITING</label>
+        <color>
+          <color name="DISCONNECTED" red="200" green="0" blue="200" alpha="200">
+          </color>
+        </color>
+      </state>
+    </states>
+    <fallback_label>INVALID</fallback_label>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>Combo Box</name>
+    <pv_name>$(PREFIX):REQUEST</pv_name>
+    <x>80</x>
+    <y>35</y>
+    <width>120</width>
+    <height>25</height>
+    <rules>
+      <rule name="enable_processed" prop_id="enabled" out_exp="false">
+        <exp bool_exp="pv0=0">
+          <value>true</value>
+        </exp>
+        <pv_name>$(pv_name)</pv_name>
+      </rule>
+    </rules>
+    <items>
+      <item>item 0</item>
+      <item>Item 1</item>
+      <item>Item 2</item>
+      <item>Item 3</item>
+      <item>Item 4</item>
+      <item>Item 5</item>
+    </items>
+  </widget>
+</display>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Saved on 2026-12-07 12:54:18 by hyin-->
+<display version="2.0.0">
+  <name>threshold component</name>
+  <width>165</width>
+  <height>120</height>
+  <widget type="label" version="2.0.0">
+    <name>Label</name>
+    <text>Trg. Thr.:</text>
+    <width>80</width>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Label_1</name>
+    <text>Rel. Thr.:</text>
+    <y>25</y>
+    <width>80</width>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Label_2</name>
+    <text>En. Rel.:</text>
+    <y>50</y>
+    <width>80</width>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Label_3</name>
+    <text>Rearm.:</text>
+    <y>75</y>
+    <width>80</width>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Label_4</name>
+    <text>Trg. Dir.:</text>
+    <y>100</y>
+    <width>80</width>
+    <horizontal_alignment>2</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>Text Entry</name>
+    <pv_name>$(PREFIX):TRG</pv_name>
+    <x>85</x>
+    <width>80</width>
+    <precision>0</precision>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>Text Entry_1</name>
+    <pv_name>$(PREFIX):REL</pv_name>
+    <x>85</x>
+    <y>25</y>
+    <width>80</width>
+    <precision>0</precision>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>Text Entry_2</name>
+    <pv_name>$(PREFIX):REL:EN</pv_name>
+    <x>85</x>
+    <y>50</y>
+    <width>80</width>
+    <height>20</height>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>Text Entry_3</name>
+    <pv_name>$(PREFIX):REARM</pv_name>
+    <x>85</x>
+    <y>75</y>
+    <width>80</width>
+    <height>20</height>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>Text Entry_4</name>
+    <pv_name>$(PREFIX):TRG_DIR</pv_name>
+    <x>85</x>
+    <y>100</y>
+    <width>80</width>
+    <height>20</height>
+  </widget>
+</display>

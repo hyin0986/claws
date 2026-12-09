@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Saved on 2026-12-07 13:12:10 by hyin-->
+<display version="2.0.0">
+  <name>$(PREFIX)</name>
+  <macros>
+    <PREFIX>CLAWS</PREFIX>
+  </macros>
+  <width>1000</width>
+  <height>663</height>
+  <widget type="label" version="2.0.0">
+    <name>Label</name>
+    <text>$(PREFIX)</text>
+    <width>1000</width>
+    <height>50</height>
+    <font>
+      <font name="Header 1" family="Liberation Sans" style="BOLD" size="22.0">
+      </font>
+    </font>
+    <foreground_color>
+      <color name="ActiveText" red="255" green="255" blue="0">
+      </color>
+    </foreground_color>
+    <background_color>
+      <color red="0" green="0" blue="255">
+      </color>
+    </background_color>
+    <transparent>false</transparent>
+    <horizontal_alignment>1</horizontal_alignment>
+    <vertical_alignment>1</vertical_alignment>
+  </widget>
+  <widget type="group" version="3.0.0">
+    <name>FSM</name>
+    <x>5</x>
+    <y>55</y>
+    <width>240</width>
+    <height>100</height>
+    <font>
+      <font name="Header 3" family="Liberation Sans" style="BOLD" size="16.0">
+      </font>
+    </font>
+    <transparent>true</transparent>
+    <widget type="embedded" version="2.0.0">
+      <name>Embedded Display</name>
+      <file>components/state_request.bob</file>
+      <width>200</width>
+      <height>60</height>
+      <resize>2</resize>
+      <group_name>FSM</group_name>
+    </widget>
+  </widget>
+  <widget type="group" version="3.0.0">
+    <name>ADC $(ADC) - Threshold</name>
+    <macros>
+      <ADC>0</ADC>
+    </macros>
+    <x>5</x>
+    <y>155</y>
+    <width>210</width>
+    <height>160</height>
+    <font>
+      <font name="Header 3" family="Liberation Sans" style="BOLD" size="16.0">
+      </font>
+    </font>
+    <transparent>true</transparent>
+    <widget type="embedded" version="2.0.0">
+      <name>Embedded Display_1</name>
+      <macros>
+        <PREFIX>$(PREFIX):TRG:ADC$(ADC):THR</PREFIX>
+      </macros>
+      <file>components/threshold_cfg.bob</file>
+      <width>165</width>
+      <height>120</height>
+      <resize>2</resize>
+    </widget>
+  </widget>
+  <widget type="group" version="3.0.0">
+    <name>ADC $(ADC) - Threshold</name>
+    <macros>
+      <ADC>1</ADC>
+    </macros>
+    <x>205</x>
+    <y>155</y>
+    <width>210</width>
+    <height>160</height>
+    <font>
+      <font name="Header 3" family="Liberation Sans" style="BOLD" size="16.0">
+      </font>
+    </font>
+    <transparent>true</transparent>
+    <widget type="embedded" version="2.0.0">
+      <name>Embedded Display_2</name>
+      <macros>
+        <PREFIX>$(PREFIX):TRG:ADC$(ADC):THR</PREFIX>
+      </macros>
+      <file>components/threshold_cfg.bob</file>
+      <width>165</width>
+      <height>120</height>
+      <resize>2</resize>
+    </widget>
+  </widget>
+  <widget type="group" version="3.0.0">
+    <name>ADC $(ADC) - TOT</name>
+    <macros>
+      <ADC>0</ADC>
+    </macros>
+    <x>5</x>
+    <y>315</y>
+    <width>210</width>
+    <height>185</height>
+    <font>
+      <font name="Header 3" family="Liberation Sans" style="BOLD" size="16.0">
+      </font>
+    </font>
+    <transparent>true</transparent>
+    <widget type="embedded" version="2.0.0">
+      <name>Embedded Display_3</name>
+      <macros>
+        <PREFIX>$(PREFIX):TRG:ADC$(ADC):TOT</PREFIX>
+      </macros>
+      <file>components/time_over_threshold_cfg.bob</file>
+      <width>165</width>
+      <height>145</height>
+      <resize>2</resize>
+    </widget>
+  </widget>
+  <widget type="group" version="3.0.0">
+    <name>ADC $(ADC) - TOT</name>
+    <macros>
+      <ADC>1</ADC>
+    </macros>
+    <x>205</x>
+    <y>315</y>
+    <width>210</width>
+    <height>185</height>
+    <font>
+      <font name="Header 3" family="Liberation Sans" style="BOLD" size="16.0">
+      </font>
+    </font>
+    <transparent>true</transparent>
+    <widget type="embedded" version="2.0.0">
+      <name>Embedded Display_4</name>
+      <macros>
+        <PREFIX>$(PREFIX):TRG:ADC$(ADC):TOT</PREFIX>
+      </macros>
+      <file>components/time_over_threshold_cfg.bob</file>
+      <width>165</width>
+      <height>145</height>
+      <resize>2</resize>
+    </widget>
+  </widget>
+  <widget type="group" version="3.0.0">
+    <name>Trigger Ctrl</name>
+    <x>5</x>
+    <y>500</y>
+    <width>231</width>
+    <height>161</height>
+    <font>
+      <font name="Header 3" family="Liberation Sans" style="BOLD" size="16.0">
+      </font>
+    </font>
+    <transparent>true</transparent>
+    <widget type="embedded" version="2.0.0">
+      <name>Embedded Display_5</name>
+      <macros>
+        <PREFIX>$(PREFIX):TRG</PREFIX>
+      </macros>
+      <file>components/trg_control.bob</file>
+      <width>190</width>
+      <height>120</height>
+      <resize>2</resize>
+    </widget>
+  </widget>
+</display>
