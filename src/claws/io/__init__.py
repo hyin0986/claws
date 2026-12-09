@@ -33,6 +33,7 @@ __all__ = [
     "read_compressed_yaml_file",
 ]
 
+
 class Output:
     def __init__(
         self, serializer: SerializerProtocol, output: OutputProtocol

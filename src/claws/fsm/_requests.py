@@ -33,6 +33,7 @@ class RequestConfigure:
     The request is accepted only when the FSM is in the ``IDLE`` state.
     Requests received in any other state are ignored.
     """
+
     async def process(
         self, state: State[FSMCfg]
     ) -> StateConfiguring | State[FSMCfg]:
@@ -47,6 +48,7 @@ class RequestStart:
     The request is accepted only when the FSM is in the ``READY`` state.
     Requests received in any other state are ignored.
     """
+
     async def process(
         self, state: State[FSMCfg]
     ) -> StateStarting | State[FSMCfg]:
@@ -61,6 +63,7 @@ class RequestStop:
     The request is accepted only when the FSM is in the ``RUNNING`` state.
     Requests received in any other state are ignored.
     """
+
     async def process(
         self, state: State[FSMCfg]
     ) -> StateStopping | State[FSMCfg]:
@@ -74,6 +77,7 @@ class RequestAbort:
 
     The request is accepted regardless of the current FSM state.
     """
+
     async def process(self, state: State[FSMCfg]) -> StateAborting:
         return StateAborting(state.get_cfg())
 
@@ -83,5 +87,6 @@ class RequestExit:
 
     The request is accepted regardless of the current FSM state.
     """
+
     async def process(self, state: State[FSMCfg]) -> StateExiting:
         return StateExiting(state.get_cfg())

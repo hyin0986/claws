@@ -46,6 +46,7 @@ class StateError:
     cfg : FSMCfg
         Shared FSM configuration.
     """
+
     _state_enum = StateEnum.ERROR
 
     def __init__(self, cfg: FSMCfg) -> None:
@@ -72,6 +73,7 @@ class StateIdle:
     cfg : FSMCfg
         Shared FSM configuration.
     """
+
     _state_enum = StateEnum.IDLE
 
     def __init__(self, cfg: FSMCfg) -> None:
@@ -172,6 +174,7 @@ class StateExited:
     cfg : FSMCfg
         Shared FSM configuration.
     """
+
     _state_enum = StateEnum.EXITED
 
     def __init__(self, cfg: FSMCfg) -> None:
@@ -242,6 +245,7 @@ class StateConfiguring:
     Device communication or output initialization failures transition the
     FSM to :class:`StateError`.
     """
+
     _state_enum = StateEnum.CONFIGURING
 
     def __init__(self, cfg: FSMCfg) -> None:
@@ -292,6 +296,7 @@ class StateStarting:
     :class:`StateRunning`. Communication failures transition the FSM to
     :class:`StateError`.
     """
+
     _state_enum = StateEnum.STARTING
 
     def __init__(self, cfg: FSMCfg) -> None:
@@ -358,6 +363,7 @@ class StateAborting:
     -----
     Successful cleanup transitions the FSM to :class:`StateIdle`.
     """
+
     _state_enum = StateEnum.ABORTING
 
     def __init__(self, cfg: FSMCfg) -> None:
@@ -388,6 +394,7 @@ class StateExiting:
     cfg : FSMCfg
         Shared FSM configuration.
     """
+
     _state_enum = StateEnum.EXITING
 
     def __init__(self, cfg: FSMCfg) -> None:

@@ -66,12 +66,13 @@ def _gen_expected() -> AbortDump:
                 high=np.iinfo(np.int16).max,
                 size=DEVICE_MAX_BUFFER_SIZE,
                 dtype=np.int16,
-            ),np.random.randint(
-                            low=np.iinfo(np.int16).min,
-                            high=np.iinfo(np.int16).max,
-                            size=DEVICE_MAX_BUFFER_SIZE,
-                            dtype=np.int16,
-                        ),
+            ),
+            np.random.randint(
+                low=np.iinfo(np.int16).min,
+                high=np.iinfo(np.int16).max,
+                size=DEVICE_MAX_BUFFER_SIZE,
+                dtype=np.int16,
+            ),
         ],
     )
 

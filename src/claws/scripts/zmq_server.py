@@ -1,4 +1,5 @@
 import argparse
+import logging
 from pathlib import Path
 from typing import BinaryIO, cast
 
@@ -25,13 +26,17 @@ from claws.server._device_discovery_server import (
     discover_device_tree,
 )
 from claws.server._zmq_server import compose_root
+from claws.tools import setup_logger
+
+setup_logger(log_file=None, log_level=logging.INFO)
+_LOG = logging.getLogger("ZMQ SERVER")
 
 
 class _Arguments(ZMQArgs, DeviceArgs, RootArgs):
     dump_variables: Path
 
 
-def _is_writeable_path(arg: str) -> Path:
+def _is_writeable_file(arg: str) -> Path:
     path = Path(arg)
 
     try:
@@ -52,7 +57,7 @@ def parse_args() -> _Arguments:
 
     parser.add_argument(
         "--dump_variables",
-        type=_is_writeable_path,
+        type=_is_writeable_file,
         default=None,
         help="Dump all variables to the specified path, default is `None`.",
     )
@@ -82,6 +87,15 @@ def main() -> None:
     root = compose_root(root_cfg=root_cfg, zmq_cfg=zmq_cfg, device_cfg=dev_cfg)
     args.dump_variables = Path("variables.yml")
 
+    _LOG.info("Starting ZMQ Server.")
+    _LOG.info(
+        f"Register DMA: {dev_cfg.host}:{dev_cfg.mem_map_port}, "
+        f"{zmq_cfg.host}:{zmq_cfg.port + 1}"
+    )
+    _LOG.info(
+        f"ADC Streams: {dev_cfg.host}:"
+        f"[{', '.join(str(entry) for entry in dev_cfg.adc_port_map)}]"
+    )
     with root:
         if args.dump_variables is not None:
             _dump_variables(args.dump_variables, discover_device_tree(root))  # type: ignore
@@ -90,9 +104,8 @@ def main() -> None:
             host=zmq_cfg.host,
             port=zmq_cfg.port + DISCOVERY_PORT_OFFSET,
         )
-        with DiscoveryServerContext(server) as discovery_server:
+        with DiscoveryServerContext(server) as _:
             pyrogue.waitCntrlC()
-            discovery_server.stop()
 
 
 if __name__ == "__main__":

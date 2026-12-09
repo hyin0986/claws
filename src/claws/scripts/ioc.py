@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from argparse import ArgumentParser
 from dataclasses import replace
 from datetime import timedelta
@@ -37,7 +38,10 @@ from claws.scripts._parse_args_helper import (
     add_root_args,
     add_zmq_args,
 )
-from claws.tools import EnableWriteAccess
+from claws.tools import EnableWriteAccess, setup_logger
+
+setup_logger(log_file=None, log_level=logging.INFO)
+_LOG = logging.getLogger("IOC")
 
 
 class _Args(IOCArgs, ZMQArgs, RootArgs, AbortDumpArgs): ...
@@ -112,7 +116,9 @@ async def _initialize(
     ):
         subs.update(pv.to_sub(enable_cfg_writes, tot))
 
-    fsm_pvs = FSMPVs.with_prefix(ioc_cfg.prefix, state_enum=StateEnum, request_enum=RequestEnum)
+    fsm_pvs = FSMPVs.with_prefix(
+        ioc_cfg.prefix, state_enum=StateEnum, request_enum=RequestEnum
+    )
 
     sub_client = AsyncRogueSUBClient(zmq_cfg, subs=subs)
     fsm_cfg = FSMCfg(
@@ -165,6 +171,8 @@ def main() -> None:
         file_timezone=args.dump_file_timezone,
         file_compressed=args.dump_compressed,
     )
+    _LOG.info(f"Starting IOC with prefix '{ioc_cfg.prefix}'.")
+    _LOG.info(f"Beam aborts are dumped to '{dump_cfg.directory!s}'.")
     asyncio.run(run(roof_cfg, zmq_cfg, ioc_cfg, dump_cfg))
 
 

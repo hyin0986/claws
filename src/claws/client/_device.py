@@ -78,9 +78,7 @@ async def _read_threshold_trigger(
         trigger_threshold=await _read_helper(
             client, registers.trigger_threshold
         ),
-        hysteresis=await _read_helper(
-            client, registers.hysteresis
-        ),
+        hysteresis=await _read_helper(client, registers.hysteresis),
         enable_hysteresis=await _read_helper(
             client, registers.enable_hysteresis
         ),
@@ -138,9 +136,7 @@ async def _write_threshold_trigger(
     await _write_helper(
         client, registers.trigger_threshold, threshold.trigger_threshold
     )
-    await _write_helper(
-        client, registers.hysteresis, threshold.hysteresis
-    )
+    await _write_helper(client, registers.hysteresis, threshold.hysteresis)
     await _write_helper(
         client,
         registers.enable_hysteresis,

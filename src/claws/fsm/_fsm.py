@@ -24,6 +24,7 @@ implementations are responsible for handling errors and transitioning
 the FSM to an appropriate state, typically :attr:`StateEnum.ERROR`.
 Exceptions should not propagate through the FSM controller.
 """
+
 from typing import Protocol
 
 from claws.definitions import StateEnum
