@@ -36,7 +36,7 @@ class _Arguments(ZMQArgs, DeviceArgs, RootArgs):
     dump_variables: Path
 
 
-def _is_writeable_path(arg: str) -> Path:
+def _is_writeable_file(arg: str) -> Path:
     path = Path(arg)
 
     try:
@@ -57,7 +57,7 @@ def parse_args() -> _Arguments:
 
     parser.add_argument(
         "--dump_variables",
-        type=_is_writeable_path,
+        type=_is_writeable_file,
         default=None,
         help="Dump all variables to the specified path, default is `None`.",
     )
