@@ -3,10 +3,10 @@ import lzma
 import yaml
 
 from claws.data._abort_dump import AbortDump
-from claws.data._yaml_serialization import CLAWSCSafeDumper
 from claws.errors import SerializerError
 
 from ._definitions import CRC_CHECK, LZMA_FORMAT, PRESET
+from ._yaml_data_mapping import CLAWSCSafeDumper
 
 
 class YAMLSerializer:

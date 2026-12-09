@@ -1,15 +1,11 @@
 import argparse
 import logging
 from pathlib import Path
-from typing import BinaryIO, cast
 
 import pyrogue
 
-from claws.data._pr_node import LeafNode
 from claws.data._pyrogue_cfgs import DeviceCfg, RootCfg, ZMQCfg
-from claws.data._yaml_serialization import YAMLFile
 from claws.definitions import (
-    DISCOVERY_PORT_OFFSET,
     get_adc_stream_ports,
 )
 from claws.scripts._parse_args_helper import (
@@ -20,12 +16,7 @@ from claws.scripts._parse_args_helper import (
     add_root_args,
     add_zmq_args,
 )
-from claws.server._device_discovery_server import (
-    DiscoveryServer,
-    DiscoveryServerContext,
-    discover_device_tree,
-)
-from claws.server._zmq_server import compose_root
+from claws.server import compose_root, dump_pyrogue_variables
 from claws.tools import setup_logger
 
 setup_logger(log_file=None, log_level=logging.INFO)
@@ -65,14 +56,6 @@ def parse_args() -> _Arguments:
     return parser.parse_args(namespace=_Arguments())
 
 
-def _dump_variables(path: Path, variables: list[LeafNode]) -> None:
-    with (
-        cast(BinaryIO, path.open("wb")) as file,
-        YAMLFile(file, compress=False) as serializer,
-    ):
-        serializer.write(variables)
-
-
 def main() -> None:
     args = parse_args()
 
@@ -98,14 +81,8 @@ def main() -> None:
     )
     with root:
         if args.dump_variables is not None:
-            _dump_variables(args.dump_variables, discover_device_tree(root))  # type: ignore
-        server = DiscoveryServer(
-            root=root,
-            host=zmq_cfg.host,
-            port=zmq_cfg.port + DISCOVERY_PORT_OFFSET,
-        )
-        with DiscoveryServerContext(server) as _:
-            pyrogue.waitCntrlC()
+            dump_pyrogue_variables(root, args.dump_variables)
+        pyrogue.waitCntrlC()
 
 
 if __name__ == "__main__":

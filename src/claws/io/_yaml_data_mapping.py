@@ -4,10 +4,7 @@ import lzma
 from collections.abc import Callable
 from dataclasses import fields, is_dataclass
 from enum import IntEnum
-from io import BytesIO
-from pathlib import Path
-from types import TracebackType
-from typing import Any, BinaryIO, Final, Self
+from typing import Any, Final
 
 import numpy as np
 import numpy.typing as npt
@@ -21,9 +18,8 @@ from claws.data._trigger_cfg import (
     TriggerControlCfg,
     TriggerDirection,
 )
-from claws.errors import YAMLError
 
-from ._pr_node import ArrayLeafNode, EnumLeafNode, LeafNode
+from ..data._pr_node import ArrayLeafNode, EnumLeafNode, LeafNode
 
 LZMA_FORMAT: Final[int] = lzma.FORMAT_XZ
 _CRC_CHECK: Final[int] = lzma.CHECK_CRC64
@@ -241,107 +237,3 @@ class CLAWSCSafeDumper(yaml.CSafeDumper):
 
 
 _register_representer(CLAWSCSafeDumper)
-
-
-class YAMLFile:
-    """Dumps the ``BeamDump`` and ``Results`` in a compressed yaml file.
-
-    .. note::
-        The compress argument should alway be set to True. Only during
-        debugging it set to False to provide a human readable file.
-
-    Parameters
-    ----------
-    file : Path
-        output file path
-    compress : bool, optional
-        if the output should be compressed, by default True.
-
-    Raises
-    ------
-    OutputError
-        If the given file path can not be written to.
-    """
-
-    """output file path"""
-
-    def __init__(self, stream: BinaryIO | Path, compress: bool = True):
-        self._compress: bool = compress
-        self._buffer: BytesIO | None = None
-        self._output_stream: BinaryIO = (
-            stream.open("wb") if isinstance(stream, Path) else stream
-        )
-
-        # register the data class etc here but in a helper function
-
-    def __enter__(self) -> Self:
-        self.open()
-        return self
-
-    def __exit__(
-        self,
-        _type: type[BaseException] | None,
-        _instance: BaseException | None,
-        _traceback: TracebackType | None,
-    ) -> None:
-        self.close()
-
-    def open(self) -> None:
-        """Only opens the internal buffer.
-
-        The actual file operation is done at close().
-        """
-        self._buffer = BytesIO()
-
-    def close(self) -> None:
-        """Dumps the internal buffer to file.
-
-        Raises
-        ------
-        OutputError
-            If the dump generates a file error.
-        """
-        if self._buffer is None:
-            return
-
-        try:
-            self._output_stream.write(self._buffer.getvalue())
-        except OSError as err:
-            raise YAMLError("Failed to save data to YAML file!") from err
-        finally:
-            self._buffer.close()
-            self._output_stream.close()
-
-    def write(self, nodes: list[LeafNode]) -> None:
-        """Dumps the given result and beam dump as yam into a internal buffer.
-
-        Raises
-        ------
-        OutputError
-            If there is a compression error.
-        """
-        assert self._buffer is not None, (
-            "Using YAMLFile.write() before YAMLFile.open()!"
-        )
-
-        try:
-            payload = yaml.dump(
-                nodes,
-                Dumper=CLAWSCSafeDumper,
-            ).encode("utf-8")
-        except yaml.YAMLError as err:
-            raise YAMLError(
-                "Failed to convert the given data to yaml!"
-            ) from err
-
-        if self._compress:
-            try:
-                payload = lzma.compress(
-                    payload,
-                    format=LZMA_FORMAT,
-                    check=_CRC_CHECK,
-                    preset=_PRESET,
-                )
-            except lzma.LZMAError as err:
-                raise YAMLError("Failed to compress yaml content!") from err
-        self._buffer.write(payload)
