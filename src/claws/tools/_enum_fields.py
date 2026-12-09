@@ -3,8 +3,13 @@ from typing import Final
 
 from claws.definitions import ENUM_FIELD_PREFIX
 
-_ENUM_FIELDS: Final[tuple[str, ...]] = tuple(f"{prefix}ST" for prefix in ENUM_FIELD_PREFIX)
-_ENUM_ALARMS: Final[tuple[str, ...]] = tuple(f"{prefix}SV" for prefix in ENUM_FIELD_PREFIX)
+_ENUM_FIELDS: Final[tuple[str, ...]] = tuple(
+    f"{prefix}ST" for prefix in ENUM_FIELD_PREFIX
+)
+_ENUM_ALARMS: Final[tuple[str, ...]] = tuple(
+    f"{prefix}SV" for prefix in ENUM_FIELD_PREFIX
+)
+
 
 def enum_fields(enum_type: type[IntEnum]) -> dict[str, str]:
     entries = list(enum_type)

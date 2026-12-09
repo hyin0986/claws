@@ -14,7 +14,10 @@ class FSMPVs[StateEnum: IntEnum, RequestEnum: IntEnum]:
 
     @staticmethod
     def with_prefix(
-        prefix: str, state_enum: type[StateEnum], request_enum: type[RequestEnum], access: EnableWriteAccess | None = None
+        prefix: str,
+        state_enum: type[StateEnum],
+        request_enum: type[RequestEnum],
+        access: EnableWriteAccess | None = None,
     ) -> "FSMPVs":
         validate = access.validate_write if access is not None else None
         return FSMPVs(

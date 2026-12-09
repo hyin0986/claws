@@ -153,6 +153,7 @@ class StateEnum(IntEnum):
     ABORTING = 8
     EXITING = 9
 
+
 @unique
 class RequestEnum(IntEnum):
     """Enumeration of the requests supported by the FSM."""
@@ -163,6 +164,7 @@ class RequestEnum(IntEnum):
     STOP = 3
     ABORT = 4
     EXIT = 5
+
 
 ###############################################################################
 # EPICS ENUM PREFIX

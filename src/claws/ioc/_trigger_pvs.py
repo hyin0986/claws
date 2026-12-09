@@ -151,9 +151,7 @@ class ThresholdTriggerPVs:
     ) -> None:
         self.trigger_threshold.set(cfg.trigger_threshold, process=process)
         self.hysteresis.set(cfg.hysteresis, process=process)
-        self.enable_hysteresis.set(
-            cfg.enable_hysteresis, process=process
-        )
+        self.enable_hysteresis.set(cfg.enable_hysteresis, process=process)
         self.arm.set(cfg.arm, process=process)
         self.keep_arming.set(cfg.keep_rearming, process=process)
         self.trigger_direction.set(cfg.trigger_direction, process=process)
@@ -162,9 +160,7 @@ class ThresholdTriggerPVs:
         return ThresholdTriggerCfg(
             trigger_threshold=self.trigger_threshold.get(),
             hysteresis=self.hysteresis.get(),
-            enable_hysteresis=Enabled(
-                self.enable_hysteresis.get()
-            ),
+            enable_hysteresis=Enabled(self.enable_hysteresis.get()),
             arm=Enabled(self.arm.get()),
             keep_rearming=Enabled(self.keep_arming.get()),
             trigger_direction=TriggerDirection(self.trigger_direction.get()),

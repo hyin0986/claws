@@ -108,7 +108,9 @@ def _construct_numpy_array(
     return np.frombuffer(binary_data, dtype=dtype).reshape(shape)
 
 
-def _represent_int_enum(dumper: "CLAWSCSafeDumper", data: IntEnum) -> yaml.ScalarNode:
+def _represent_int_enum(
+    dumper: "CLAWSCSafeDumper", data: IntEnum
+) -> yaml.ScalarNode:
     return dumper.represent_scalar(
         _type_tag_generator(type(data)),
         str(data.value),
@@ -127,7 +129,9 @@ def _construct_int_enum(
     return constructor
 
 
-def _represent_dataclass(dumper: "CLAWSCSafeDumper", data: Any) -> yaml.MappingNode:
+def _represent_dataclass(
+    dumper: "CLAWSCSafeDumper", data: Any
+) -> yaml.MappingNode:
     """Defines how to dump a dataclass object.
 
     Parameters
@@ -143,8 +147,12 @@ def _represent_dataclass(dumper: "CLAWSCSafeDumper", data: Any) -> yaml.MappingN
         the representation in abstract yaml DOM.
     """
     assert is_dataclass(data)
-    field_dict = {field.name: getattr(data, field.name) for field in fields(data)}
-    return dumper.represent_mapping(_type_tag_generator(type(data)), field_dict)
+    field_dict = {
+        field.name: getattr(data, field.name) for field in fields(data)
+    }
+    return dumper.represent_mapping(
+        _type_tag_generator(type(data)), field_dict
+    )
 
 
 def _construct_dataclass(
@@ -174,7 +182,9 @@ def _construct_dataclass(
     return constructor
 
 
-REPRESENTER_MAP: Final[dict[type, Callable[["CLAWSCSafeDumper", Any], yaml.Node]]] = {
+REPRESENTER_MAP: Final[
+    dict[type, Callable[["CLAWSCSafeDumper", Any], yaml.Node]]
+] = {
     np.ndarray: _represent_numpy_array,
     LeafNode: _represent_dataclass,
     ArrayLeafNode: _represent_dataclass,
@@ -188,14 +198,18 @@ REPRESENTER_MAP: Final[dict[type, Callable[["CLAWSCSafeDumper", Any], yaml.Node]
 }
 """Mapping custom yaml representation based on the type."""
 
-CONSTRUCTOR_MAP: Final[dict[type, Callable[["CLAWSCSafeLoader", yaml.Node], Any]]] = {
+CONSTRUCTOR_MAP: Final[
+    dict[type, Callable[["CLAWSCSafeLoader", yaml.Node], Any]]
+] = {
     np.ndarray: _construct_numpy_array,
     LeafNode: _construct_dataclass(LeafNode),
     ArrayLeafNode: _construct_dataclass(ArrayLeafNode),
     EnumLeafNode: _construct_dataclass(EnumLeafNode),
     TriggerControlCfg: _construct_dataclass(TriggerControlCfg),
     ThresholdTriggerCfg: _construct_dataclass(ThresholdTriggerCfg),
-    TimeOverThresholdTriggerCfg: _construct_dataclass(TimeOverThresholdTriggerCfg),
+    TimeOverThresholdTriggerCfg: _construct_dataclass(
+        TimeOverThresholdTriggerCfg
+    ),
     AbortDump: _construct_dataclass(AbortDump),
     Enabled: _construct_int_enum(Enabled),
     TriggerDirection: _construct_int_enum(TriggerDirection),
@@ -316,7 +330,9 @@ class YAMLFile:
                 Dumper=CLAWSCSafeDumper,
             ).encode("utf-8")
         except yaml.YAMLError as err:
-            raise YAMLError("Failed to convert the given data to yaml!") from err
+            raise YAMLError(
+                "Failed to convert the given data to yaml!"
+            ) from err
 
         if self._compress:
             try:
