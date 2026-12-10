@@ -23,8 +23,8 @@ _DEFAULT_DEVICE_CFG: Final[DeviceCfg] = DeviceCfg()
 def _check_mem_map_port_free(host: str, port: int) -> bool:
     for conn in psutil.net_connections(kind="tcp"):
         if (
-            conn.raddr == host
-            and conn.raddr.ip == port
+            conn.raddr == host  # type: ignore
+            and conn.raddr.ip == port  # type: ignore
             and conn.status == psutil.CONN_ESTABLISHED
         ):
             return False
@@ -43,9 +43,7 @@ def compose_root(
         )
 
     root = Root(**asdict(root_cfg))
-    root.addInterface(
-        ZmqServer(root=root, addr=zmq_cfg.host, port=zmq_cfg.port)
-    )
+    root.addInterface(ZmqServer(root=root, addr=zmq_cfg.host, port=zmq_cfg.port))
     root.add(
         target.Zynq7SoC(
             memBase=rogue.interfaces.memory.TcpClient(

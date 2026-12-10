@@ -14,17 +14,17 @@ _LOG = getLogger(__name__)
 ###############################################################################
 # Unpackers
 ###############################################################################
-_UNPACK_WAVEFORM_INT16: UnpackNumpyArray[np.int16] = UnpackNumpyArray(
-    expected_dtype=np.int16, expected_size=None
+_UNPACK_WAVEFORM_UINT16: UnpackNumpyArray[np.uint16] = UnpackNumpyArray(
+    expected_dtype=np.uint16, expected_size=None
 )
 
 ###############################################################################
 # Waveform registers and subs
 ###############################################################################
-WAVEFORM_REGISTER: Register[npt.NDArray[np.int16]] = Register(
+WAVEFORM_REGISTER: Register[npt.NDArray[np.uint16]] = Register(
     access=Access.RO,
     path="WaveformData",
-    unpacker=_UNPACK_WAVEFORM_INT16,
+    unpacker=_UNPACK_WAVEFORM_UINT16,
 )
 
 
@@ -33,12 +33,12 @@ class WaveformSub:
     _writes_enabled: Event = field(
         default_factory=Event, init=False, repr=False
     )
-    buffer: npt.NDArray[np.int16] = field(
-        default_factory=lambda: np.array([], dtype=np.int16)
+    buffer: npt.NDArray[np.uint16] = field(
+        default_factory=lambda: np.array([], dtype=np.uint16)
     )
 
     async def update(
-        self, response: SubResponse[npt.NDArray[np.int16]]
+        self, response: SubResponse[npt.NDArray[np.uint16]]
     ) -> None:
         if not isinstance(response.value, np.ndarray):
             _LOG.warning(
@@ -46,7 +46,7 @@ class WaveformSub:
             )
             return
 
-        if response.value.dtype != np.int16:
+        if response.value.dtype != np.uint16:
             _LOG.warning(
                 f"Expected numpy.array with uint16, got: {response.value.dtype}!"
             )
@@ -77,7 +77,7 @@ class WaveformSub:
     def has_update(self) -> bool:
         return self._writes_enabled.is_set()
 
-    def get_waveform(self) -> npt.NDArray[np.int16] | None:
+    def get_waveform(self) -> npt.NDArray[np.uint16] | None:
         if not self._writes_enabled.is_set():
             return None
 
