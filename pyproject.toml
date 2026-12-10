@@ -97,7 +97,6 @@ ignore_missing_imports = true
 module = [
     "rogue.*",
     "pyrogue.*",
-    "abort_trigger_daq_rpty_stmlb125_14.*",
     "abort_trigger_daq",
     "axi_soc_7000_core.*",
     "softioc.*",

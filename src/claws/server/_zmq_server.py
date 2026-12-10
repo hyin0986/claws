@@ -7,6 +7,7 @@ import rogue
 from pyrogue import Root
 from pyrogue.interfaces import ZmqServer
 from pyrogue.interfaces.stream import Fifo
+from pyrogue.utilities.fileio import StreamWriter
 
 import abort_trigger_daq as target
 import axi_soc_7000_core.hardware.red_pitaya_stemlab_125_14 as hardware_core
@@ -59,6 +60,8 @@ def compose_root(
         rogue.interfaces.stream.TcpClient(device_cfg.host, port)
         for port in device_cfg.adc_port_map.values()
     ]
+
+    data_writer = 
 
     for channel, buffer in zip(device_cfg.adc_port_map, ring_buffers):
         drop_fifo = Fifo(
