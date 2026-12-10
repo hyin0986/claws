@@ -23,7 +23,7 @@ dependencies = ["python-dotenv", "pyyaml", "softioc", "aiofiles"]
 
 
 [tool.setuptools]
-package-dir = { "" = "src", "abort_trigger_daq_rpty_stmlb125_14" = "external/kek-abort-daq/firmware/python/abort_trigger_daq_rpty_stmlb125_14", "axi_soc_7000_core" = "external/kek-abort-daq/firmware/submodules/axi-soc-7000-core/python/axi_soc_7000_core" }
+package-dir = { "" = "src", "abort_trigger_daq" = "external/kek-abort-daq/firmware/python/abort_trigger_daq", "axi_soc_7000_core" = "external/kek-abort-daq/firmware/submodules/axi-soc-7000-core/python/axi_soc_7000_core" }
 packages = ["claws", "abort_trigger_daq_rpty_stmlb125_14", "axi_soc_7000_core"]
 
 
