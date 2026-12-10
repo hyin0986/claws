@@ -24,7 +24,7 @@ arrays:
   path: claws.AdcProcessor[0].WaveformData
   precision: null
   size: 16384
-  type: int16(16384,)
+  type: uint16(16384,)
   units: null
 - !claws.ArrayLeafNode
   description: Freq steps (MHz)
@@ -69,7 +69,7 @@ arrays:
   path: claws.AdcProcessor[1].WaveformData
   precision: null
   size: 16384
-  type: int16(16384,)
+  type: uint16(16384,)
   units: null
 - !claws.ArrayLeafNode
   description: Freq steps (MHz)

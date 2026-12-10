@@ -207,6 +207,8 @@ class AsyncRogueSUBClient:
                     )
                     continue
 
+                print(updates)
+
                 self._is_connected = True
                 updates = {
                     path: value
