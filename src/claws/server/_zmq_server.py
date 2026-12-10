@@ -26,6 +26,7 @@ def _check_mem_map_port_free(host: str, port: int) -> bool:
             and conn.raddr.ip == port
             and conn.status == psutil.CONN_ESTABLISHED
         ):
+            print(conn)
             return False
     return True
 
@@ -35,7 +36,7 @@ def compose_root(
     zmq_cfg: ZMQCfg = _DEFAULT_ZMQ_CFG,
     device_cfg: DeviceCfg = _DEFAULT_DEVICE_CFG,
 ) -> Root:
-    if _check_mem_map_port_free(device_cfg.host, device_cfg.mem_map_port):
+    if not _check_mem_map_port_free(device_cfg.host, device_cfg.mem_map_port):
         raise RuntimeError(
             "Device mem port "
             f"('{device_cfg.host}:{device_cfg.mem_map_port}') already in use!"

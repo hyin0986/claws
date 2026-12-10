@@ -32,13 +32,13 @@ class AbortDumpPVs:
         return AbortDumpPVs(
             timestamp=builder.stringOut(
                 f"{prefix}:LAST_ABORT",
-                value=_INITIAL_TIMESTAMP,
+                initial_value=_INITIAL_TIMESTAMP,
                 validate=validate,
             ),
             waveforms=[
-                builder.Waveform(
+                builder.WaveformOut(
                     f"{prefix}:ADC{adc}:WAVEFORM",
-                    dtype=np.uint16,
+                    datatype=np.uint16,
                     initial_value=buffer,
                     validate=validate,
                 )
