@@ -1,18 +1,33 @@
 from dataclasses import asdict
 from typing import Final
 
-import abort_trigger_daq as target
-import axi_soc_7000_core.hardware.red_pitaya_stemlab_125_14 as hardware_core
+import psutil
+
 import rogue
 from pyrogue import Root
 from pyrogue.interfaces import ZmqServer
 from pyrogue.interfaces.stream import Fifo
 
+import abort_trigger_daq as target
+import axi_soc_7000_core.hardware.red_pitaya_stemlab_125_14 as hardware_core
+
 from claws.data._pyrogue_cfgs import DeviceCfg, RootCfg, ZMQCfg
+
 
 _DEFAULT_ROOT_CFG: Final[RootCfg] = RootCfg()
 _DEFAULT_ZMQ_CFG: Final[ZMQCfg] = ZMQCfg()
 _DEFAULT_DEVICE_CFG: Final[DeviceCfg] = DeviceCfg()
+
+
+def _check_mem_map_port_free(host: str, port: int) -> bool:
+    for conn in psutil.net_connections(kind="tcp"):
+        if (
+            conn.raddr == host
+            and conn.raddr.ip == port
+            and conn.status == psutil.CONN_ESTABLISHED
+        ):
+            return False
+    return True
 
 
 def compose_root(
@@ -20,6 +35,12 @@ def compose_root(
     zmq_cfg: ZMQCfg = _DEFAULT_ZMQ_CFG,
     device_cfg: DeviceCfg = _DEFAULT_DEVICE_CFG,
 ) -> Root:
+    if _check_mem_map_port_free(device_cfg.host, device_cfg.mem_map_port):
+        raise RuntimeError(
+            "Device mem port "
+            f"('{device_cfg.host}:{device_cfg.mem_map_port}') already in use!"
+        )
+
     root = Root(**asdict(root_cfg))
     root.addInterface(
         ZmqServer(root=root, addr=zmq_cfg.host, port=zmq_cfg.port)
