@@ -23,6 +23,7 @@ from claws.data._pyrogue_cfgs import (
 from claws.fsm._run_fsm import RequestEnum, StateEnum, run_fsm
 from claws.io import Output
 from claws.ioc import (
+    AbortDumpPVs,
     FSMPVs,
     ThresholdTriggerPVs,
     TimeOverThresholdTriggerPVs,
@@ -88,6 +89,11 @@ async def _initialize(
             )
             for adc in range(len(trigger_registers.time_over_thresholds))
         ],
+        abort_dump_pvs=AbortDumpPVs.with_prefix(
+            f"{ioc_cfg.prefix}:DUMP",
+            adcs=len(trigger_registers.thresholds),
+            downsampled_size=512,
+        ),
     )
 
     waveform_subs = [

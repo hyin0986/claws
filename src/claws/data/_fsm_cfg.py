@@ -4,6 +4,7 @@ from claws.client._async_rogue_sub_client import AsyncRogueSUBClient
 from claws.client._device import Device
 from claws.client._device_sub_registers import WaveformSub
 from claws.io import Output
+from claws.ioc._abort_dump_pvs import AbortDumpPVs
 from claws.ioc._trigger_pvs import (
     ThresholdTriggerPVs,
     TimeOverThresholdTriggerPVs,
@@ -23,6 +24,7 @@ class PVs:
     trigger_control: TriggerControlPVs
     threshold_triggers: list[ThresholdTriggerPVs]
     time_over_threshold_triggers: list[TimeOverThresholdTriggerPVs]
+    abort_dump_pvs: AbortDumpPVs
 
 
 @dataclass(slots=True, frozen=True)

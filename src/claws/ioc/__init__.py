@@ -1,3 +1,4 @@
+from ._abort_dump_pvs import AbortDumpPVs
 from ._fsm_pvs import FSMPVs
 from ._trigger_pvs import (
     ThresholdTriggerPVs,
@@ -6,6 +7,7 @@ from ._trigger_pvs import (
 )
 
 __all__ = [
+    "AbortDumpPVs",
     "FSMPVs",
     "ThresholdTriggerPVs",
     "TimeOverThresholdTriggerPVs",

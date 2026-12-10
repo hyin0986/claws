@@ -18,8 +18,10 @@ which must return an appropriate resulting state, typically
 The FSM controller does not handle exceptions raised during state execution.
 """
 
+from datetime import datetime
 from logging import getLogger
 from typing import Self
+from zoneinfo import ZoneInfo
 
 from claws.client._device import Device
 from claws.data._abort_dump import AbortDump
@@ -28,13 +30,12 @@ from claws.definitions import StateEnum
 from claws.errors import AsyncRogueClientError, OutputError
 
 _LOG = getLogger(__name__)
+_TIMEZONE = ZoneInfo("Asia/Tokyo")
 
 
 ###############################################################################
 # Stable states
 ###############################################################################
-
-
 class StateError:
     """FSM error state.
 
@@ -139,6 +140,11 @@ async def _dump_waveform(cfg: FSMCfg) -> None:
         waveforms=waveforms,  # type: ignore
     )
     await cfg.output.write(abort)
+
+    cfg.pvs.abort_dump_pvs.set(
+        timestamp=datetime.now(tz=_TIMEZONE),
+        waveforms=waveforms,  # type: ignore
+    )
 
 
 class StateRunning:
