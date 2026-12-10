@@ -27,7 +27,6 @@ def _check_mem_map_port_free(host: str, port: int) -> bool:
             and conn.raddr.ip == port
             and conn.status == psutil.CONN_ESTABLISHED
         ):
-            print(conn)
             return False
     return True
 
@@ -62,7 +61,8 @@ def compose_root(
         for port in device_cfg.adc_port_map.values()
     ]
 
-    data_writer = 
+    data_writer = StreamWriter(name="DataWriter")
+    root.add(data_writer)
 
     for channel, buffer in zip(device_cfg.adc_port_map, ring_buffers):
         drop_fifo = Fifo(
@@ -77,6 +77,7 @@ def compose_root(
         )
 
         buffer >> drop_fifo >> ring_proc
+        buffer >> data_writer.getChannel(channel)
         root.add(drop_fifo)
         root.add(ring_proc)
 
