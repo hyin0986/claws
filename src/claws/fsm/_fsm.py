@@ -4,7 +4,7 @@ This module defines the interfaces and enumerations required to implement
 an asynchronous finite-state machine (FSM).
 
 The FSM consists of state and request implementations that encapsulate
-state-specific behaviour and transition logic. The generic configuration
+state-specific behavior and transition logic. The generic configuration
 type allows different FSM implementations to share a common configuration
 interface.
 
@@ -14,7 +14,7 @@ are represented by returning the next state instance.
 
 Notes
 -----
-The actual state transition rules and state-specific behaviour are defined
+The actual state transition rules and state-specific behavior are defined
 by concrete implementations of the :class:`State` and :class:`Request`
 protocols.
 

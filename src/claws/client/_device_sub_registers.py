@@ -65,7 +65,7 @@ WAVEFORM_REGISTER: Register[npt.NDArray[np.uint16]] = Register(
 @dataclass(slots=True)
 class WaveformSub:
     _writes_enabled: Event = field(
-        default_factory=Event, init=False, repr=False
+        default_factory=lambda: Event(), init=False, repr=False
     )
     buffer: npt.NDArray[np.uint16] = field(
         default_factory=lambda: np.array([], dtype=np.uint16)

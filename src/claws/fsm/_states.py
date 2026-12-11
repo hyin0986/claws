@@ -126,7 +126,7 @@ async def _dump_waveform(cfg: FSMCfg) -> None:
     OutputError
         If writing the abort dump fails.
     """
-    if not all(sub.has_update() for sub in cfg.waveform_subs):
+    if any(not sub.has_update() for sub in cfg.waveform_subs):
         return
 
     timestamp = datetime.now(tz=_TIMEZONE)
