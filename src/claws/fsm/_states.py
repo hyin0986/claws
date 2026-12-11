@@ -129,6 +129,8 @@ async def _dump_waveform(cfg: FSMCfg) -> None:
     if not all(sub.has_update() for sub in cfg.waveform_subs):
         return
 
+    timestamp = datetime.now(tz=_TIMEZONE)
+
     trg_ctrl = cfg.pvs.trigger_control.to_cfg()
     thr_cfgs = [pv.to_cfg() for pv in cfg.pvs.threshold_triggers]
     tot_cfg = [pv.to_cfg() for pv in cfg.pvs.time_over_threshold_triggers]
@@ -144,9 +146,11 @@ async def _dump_waveform(cfg: FSMCfg) -> None:
     await cfg.output.write(abort)
 
     cfg.pvs.abort_dump_pvs.set(
-        timestamp=datetime.now(tz=_TIMEZONE),
+        timestamp=timestamp,
         waveforms=waveforms,  # type: ignore
     )
+
+    _LOG.info(f"Abort dumped at {timestamp.isoformat()}.")
 
 
 class StateRunning:

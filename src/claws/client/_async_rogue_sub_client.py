@@ -213,7 +213,6 @@ class AsyncRogueSUBClient:
                     for path, value in updates.items()
                     if path in self._subscriptions
                 }
-                print(updates)
                 if len(updates) != 0:
                     await self._spawn_tasks(
                         cast(dict[str, SubResponse[object]], updates)
