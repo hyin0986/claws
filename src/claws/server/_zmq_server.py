@@ -1,4 +1,4 @@
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from typing import Final
 
 import abort_trigger_daq as target
@@ -28,11 +28,17 @@ def _check_mem_map_port_free(host: str, port: int) -> bool:
     return True
 
 
+@dataclass(slots=True, frozen=True)
+class RootNode:
+    root: Root
+    buffers: list[rogue.interfaces.stream.TcpClient]
+
+
 def compose_root(
     root_cfg: RootCfg = _DEFAULT_ROOT_CFG,
     zmq_cfg: ZMQCfg = _DEFAULT_ZMQ_CFG,
     device_cfg: DeviceCfg = _DEFAULT_DEVICE_CFG,
-) -> Root:
+) -> RootNode:
     if not _check_mem_map_port_free(device_cfg.host, device_cfg.mem_map_port):
         raise RuntimeError(
             "Device mem port "
@@ -75,8 +81,7 @@ def compose_root(
 
         buffer >> drop_fifo >> ring_proc
         buffer >> data_writer.getChannel(channel)
-        root.add(buffer)
         root.add(drop_fifo)
         root.add(ring_proc)
 
-    return root
+    return RootNode(root=root, buffers=ring_buffers)
