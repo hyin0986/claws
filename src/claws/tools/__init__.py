@@ -6,6 +6,7 @@ from ._enable_write_access import (
 )
 from ._enum_fields import enum_fields
 from ._setup_logger import setup_logger
+from ._float_enum import FloatEnum
 
 __all__ = [
     "AccessContext",

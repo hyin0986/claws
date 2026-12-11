@@ -43,7 +43,9 @@ def compose_root(
         )
 
     root = Root(**asdict(root_cfg))
-    root.addInterface(ZmqServer(root=root, addr=zmq_cfg.host, port=zmq_cfg.port))
+    root.addInterface(
+        ZmqServer(root=root, addr=zmq_cfg.host, port=zmq_cfg.port)
+    )
     root.add(
         target.Zynq7SoC(
             memBase=rogue.interfaces.memory.TcpClient(

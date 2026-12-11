@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from dotenv import load_dotenv
 
 from claws.resources import DEFAULT_DOTENV_PATH
+from claws.tools import FloatEnum
 
 load_dotenv(DEFAULT_DOTENV_PATH, override=False)
 
@@ -98,6 +99,7 @@ def get_adc_stream_ports(
 ) -> dict[int, int]:
     return {adc: base_port + 2 * adc for adc in range(adcs)}
 
+
 ###############################################################################
 # ZMQ Client REQ and SUB Configuration
 ###############################################################################
@@ -163,7 +165,6 @@ class RequestEnum(IntEnum):
 ###############################################################################
 # EPICS ENUM PREFIX
 ###############################################################################
-
 ENUM_FIELD_PREFIX: Final[tuple[str, ...]] = (
     "ZR",
     "ON",
@@ -182,3 +183,27 @@ ENUM_FIELD_PREFIX: Final[tuple[str, ...]] = (
     "FT",
     "FF",
 )
+
+
+###############################################################################
+# ADC to V
+###############################################################################
+@unique
+class VoltRange(FloatEnum):
+    """ADC volt range depending on the Jumper position.
+
+    Jumper is labeled ``LV`` (1V) and ``HV`` (20V).
+
+    Default is ``LV``.
+    """
+
+    LV = 1.0
+    HV = 20.0
+
+
+@unique
+class ADCRange(IntEnum):
+    """14 bits signed int"""
+
+    MIN = -(1 << 13)
+    MAX = (1 << 13) - 1
