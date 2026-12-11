@@ -163,7 +163,10 @@ async def run_fsm(
             fsm_pvs.state.set(cur_state)
             fsm_pvs.request.set(RequestEnum.PROCESSED)
 
-        cur_state = await fsm.run()
+        next_state = await fsm.run()
+        if next_state != cur_state:
+            cur_state = next_state
+            fsm_pvs.state.set(cur_state)
         await asyncio.sleep(poll_timeout_s)
 
     await asyncio.sleep(exit_timeout.total_seconds())
