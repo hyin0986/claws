@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2026-12-11 15:33:24 by hyin-->
+<!--Saved on 2026-12-11 16:10:08 by hyin-->
 <display version="2.0.0">
   <name>$(PREFIX)</name>
   <macros>
@@ -179,7 +179,7 @@
     <title>Abort Dump</title>
     <x_axis>
       <title>X</title>
-      <autoscale>false</autoscale>
+      <autoscale>true</autoscale>
       <log_scale>false</log_scale>
       <minimum>0.0</minimum>
       <maximum>100.0</maximum>
@@ -257,7 +257,7 @@
   </widget>
   <widget type="textupdate" version="2.0.0">
     <name>Text Update</name>
-    <pv_name>$(PREFIX):Dump:LAST_ABORT</pv_name>
+    <pv_name>$(PREFIX):DUMP:LAST_ABORT</pv_name>
     <x>630</x>
     <y>345</y>
     <width>350</width>
