@@ -472,3 +472,14 @@ class UnpackReadWriteRequest:
             raise UnpackerError("Server execution failed!") from unpacked
 
         return True
+
+
+class UnpackFloat:
+    __slots__: list[str] = []
+
+    def pack(self, path: str, cmd: Command, value: float) -> bytes:
+        return _pack_no_conversion(path, cmd, value)
+
+    def unpack(self, response: bytes) -> float:
+        unpacked = _pickle_load(response, float)
+        return unpacked

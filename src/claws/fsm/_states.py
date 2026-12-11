@@ -103,6 +103,8 @@ class StateReady:
         return self._cfg
 
     async def run(self) -> Self | StateError:
+        if not self.get_cfg().live_tick_sub.is_alive():
+            return StateError(self.get_cfg())
         return self
 
 
@@ -161,10 +163,13 @@ class StateRunning:
 
     async def run(self) -> Self | StateError:
         try:
-            await _dump_waveform(self.get_cfg())
+            await _dump_waveform(self._cfg)
         except OutputError:
             _LOG.exception("Failed to write abort dump!")
-            return StateError(cfg=self.get_cfg())
+            return StateError(cfg=self._cfg)
+
+        if not self._cfg.live_tick_sub.is_alive():
+            return StateError(self._cfg)
         return self
 
 
@@ -325,8 +330,6 @@ class StateStarting:
             :class:`StateError` is returned.
         """
         self._cfg.enable_cfg_write_access.enable_writes(False)
-        for sub in self._cfg.waveform_subs:
-            sub.clear_update()
         try:
             await _read_pv_update_device(
                 self._cfg.pvs, self._cfg.clients.device
@@ -334,6 +337,8 @@ class StateStarting:
         except AsyncRogueClientError:
             _LOG.exception("Failed to configure device!")
             return StateError(self._cfg)
+        for sub in self._cfg.waveform_subs:
+            sub.clear_update()
         return StateRunning(self._cfg)
 
 

@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from logging import getLogger
 from threading import Event
 
@@ -7,7 +8,7 @@ import numpy.typing as npt
 
 from ._register import Register
 from ._subscription_protocol import SubResponse, SubStatus
-from ._unpacker import Access, UnpackNumpyArray
+from ._unpacker import Access, UnpackFloat, UnpackNumpyArray
 
 _LOG = getLogger(__name__)
 
@@ -17,6 +18,39 @@ _LOG = getLogger(__name__)
 _UNPACK_WAVEFORM_UINT16: UnpackNumpyArray[np.uint16] = UnpackNumpyArray(
     expected_dtype=np.uint16, expected_size=None
 )
+
+_UNPACK_FLOAT: UnpackFloat = UnpackFloat()
+
+###############################################################################
+# Live tick: Time updated per sec
+###############################################################################
+LIVE_TICK_REGISTER: Register[float] = Register(
+    access=Access.RO,
+    path="Time",
+    unpacker=_UNPACK_FLOAT,
+)
+
+
+def _current_utc_time() -> datetime:
+    return datetime.now(UTC)
+
+
+@dataclass
+class LiveTickSub:
+    _last_update: datetime = field(
+        default_factory=_current_utc_time, init=False
+    )
+    timeout: timedelta = timedelta(seconds=5)
+
+    async def update(self, response: SubResponse[float]) -> None:
+        self._last_update = _current_utc_time()
+
+    async def update_status(self, status: SubStatus) -> None:
+        pass
+
+    def is_alive(self) -> bool:
+        return _current_utc_time() <= self._last_update + self.timeout
+
 
 ###############################################################################
 # Waveform registers and subs

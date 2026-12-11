@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from enum import IntEnum, unique
 from os import getenv
 from pathlib import Path
-from typing import Final, Literal, TypeAlias, get_args
+from typing import Literal, TypeAlias, get_args
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from dotenv import load_dotenv
