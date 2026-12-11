@@ -75,6 +75,7 @@ def compose_root(
 
         buffer >> drop_fifo >> ring_proc
         buffer >> data_writer.getChannel(channel)
+        root.add(buffer)
         root.add(drop_fifo)
         root.add(ring_proc)
 
