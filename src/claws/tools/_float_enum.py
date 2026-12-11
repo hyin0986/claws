@@ -12,7 +12,7 @@ class FloatEnum(float, Enum):
 
     _value_: float
 
-    def __new__(cls, value: int | float) -> Self:
+    def __new__(cls, value: float) -> Self:
         """Create and validate a `FloatEnum` member.
 
         Parameters

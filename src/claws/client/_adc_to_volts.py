@@ -1,7 +1,7 @@
 import numpy as np
 import numpy.typing as npt
 
-from claws.definitions import VoltRange, ADCRange
+from claws.definitions import ADCRange, VoltRange
 
 
 def adc_to_volt(

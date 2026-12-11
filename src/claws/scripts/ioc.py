@@ -5,7 +5,7 @@ from dataclasses import replace
 from datetime import timedelta
 from string import Template
 
-from softioc import asyncio_dispatcher, builder, softioc
+from softioc import alarm, asyncio_dispatcher, builder, softioc
 
 from claws.client._async_rogue_req_client import AsyncRogueREQClient
 from claws.client._async_rogue_sub_client import AsyncRogueSUBClient
@@ -123,7 +123,10 @@ async def _initialize(
         subs.update(pv.to_sub(enable_cfg_writes, tot))
 
     fsm_pvs = FSMPVs.with_prefix(
-        ioc_cfg.prefix, state_enum=StateEnum, request_enum=RequestEnum
+        ioc_cfg.prefix,
+        state_enum=StateEnum,
+        request_enum=RequestEnum,
+        state_enum_severity_map={StateEnum.ERROR: alarm.MAJOR_ALARM},
     )
 
     sub_client = AsyncRogueSUBClient(zmq_cfg, subs=subs)

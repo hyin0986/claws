@@ -122,7 +122,7 @@ DUMP_DIRECTORY = validate_dump_path(
 )
 
 DUMP_FILE_DATE_FORMAT = validate_filename_date_format(
-    getenv("DUMP_FILE_DATE_FORMAT", "%Y-%m-%dT%H-%M-%S-%f%z")
+    getenv("DUMP_FILE_DATE_FORMAT", "%Y-%m-%dT%H-%M-%S.%f%z")
 )
 DUMP_FILE_TIMEZONE = validate_timezone(
     getenv("DUMP_FILE_TIMEZONE", "Asia/Tokyo")
@@ -160,29 +160,6 @@ class RequestEnum(IntEnum):
     STOP = 3
     ABORT = 4
     EXIT = 5
-
-
-###############################################################################
-# EPICS ENUM PREFIX
-###############################################################################
-ENUM_FIELD_PREFIX: Final[tuple[str, ...]] = (
-    "ZR",
-    "ON",
-    "TW",
-    "TH",
-    "FR",
-    "FV",
-    "SX",
-    "SV",
-    "EI",
-    "NI",
-    "TE",
-    "EL",
-    "TV",
-    "TT",
-    "FT",
-    "FF",
-)
 
 
 ###############################################################################

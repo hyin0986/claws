@@ -22,7 +22,7 @@ from claws.data._trigger_cfg import (
     TriggerControlCfg,
     TriggerDirection,
 )
-from claws.tools import EnableWriteAccess, EnableWriteWrapper, enum_fields
+from claws.tools import EnableWriteAccess, EnableWriteWrapper, enum_options
 
 
 @dataclass(slots=True)
@@ -109,7 +109,6 @@ class ThresholdTriggerPVs:
             trigger_threshold=builder.longOut(
                 f"{prefix}:TRG",
                 EGU="ADC",
-                MDEL=0,
                 LOPR=0,
                 HOPR=0xFFFF,
                 validate=validate,
@@ -117,29 +116,22 @@ class ThresholdTriggerPVs:
             hysteresis=builder.longOut(
                 f"{prefix}:HYS",
                 EGU="ADC",
-                MDEL=0,
                 LOPR=0,
                 HOPR=0xFFFF,
                 validate=validate,
             ),
             enable_hysteresis=builder.mbbOut(
-                f"{prefix}:HYS:EN",
-                **enum_fields(Enabled),
-                validate=validate,
+                f"{prefix}:HYS:EN", *enum_options(Enabled), validate=validate
             ),
             arm=builder.mbbOut(
-                f"{prefix}:ARM",
-                **enum_fields(Enabled),
-                validate=validate,
+                f"{prefix}:ARM", *enum_options(Enabled), validate=validate
             ),
             keep_arming=builder.mbbOut(
-                f"{prefix}:REARM",
-                **enum_fields(Enabled),
-                validate=validate,
+                f"{prefix}:REARM", *enum_options(Enabled), validate=validate
             ),
             trigger_direction=builder.mbbOut(
                 f"{prefix}:TRG_DIR",
-                **enum_fields(TriggerDirection),
+                *enum_options(TriggerDirection),
                 validate=validate,
             ),
         )
@@ -270,26 +262,26 @@ class TriggerControlPVs:
         return TriggerControlPVs(
             enable_threshold=builder.mbbOut(
                 f"{prefix}:ENTHR",
+                *enum_options(Enabled),
                 initial_value=Enabled.ENABLED,
-                **enum_fields(Enabled),
                 validate=validate,
             ),
             enable_time_over_threshold=builder.mbbOut(
                 f"{prefix}:ENTOT",
+                *enum_options(Enabled),
                 initial_value=Enabled.ENABLED,
-                **enum_fields(Enabled),
                 validate=validate,
             ),
             enable_channel_0=builder.mbbOut(
                 f"{prefix}:ENCH0",
+                *enum_options(Enabled),
                 initial_value=Enabled.ENABLED,
-                **enum_fields(Enabled),
                 validate=validate,
             ),
             enable_channel_1=builder.mbbOut(
                 f"{prefix}:ENCH1",
+                *enum_options(Enabled),
                 initial_value=Enabled.ENABLED,
-                **enum_fields(Enabled),
                 validate=validate,
             ),
         )
