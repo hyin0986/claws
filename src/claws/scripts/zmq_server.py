@@ -5,9 +5,7 @@ from pathlib import Path
 import pyrogue
 
 from claws.data._pyrogue_cfgs import DeviceCfg, RootCfg, ZMQCfg
-from claws.definitions import (
-    get_adc_stream_ports,
-)
+from claws.definitions import get_adc_stream_ports
 from claws.scripts._parse_args_helper import (
     DeviceArgs,
     RootArgs,
