@@ -79,7 +79,7 @@ def main() -> None:
     )
     with root.root:
         if args.dump_variables is not None:
-            dump_pyrogue_variables(root, args.dump_variables)
+            dump_pyrogue_variables(root.root, args.dump_variables)
         pyrogue.waitCntrlC()
 
 
