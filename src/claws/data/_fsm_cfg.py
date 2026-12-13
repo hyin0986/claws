@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from claws.client._async_rogue_sub_client import AsyncRogueSUBClient
 from claws.client._device import Device
-from claws.client._device_sub_registers import WaveformSub
+from claws.client._device_sub_registers import LiveTickSub, WaveformSub
 from claws.io import Output
 from claws.ioc._abort_dump_pvs import AbortDumpPVs
 from claws.ioc._trigger_pvs import (
@@ -33,4 +33,5 @@ class FSMCfg:
     enable_cfg_write_access: EnableWriteAccess
     pvs: PVs
     waveform_subs: list[WaveformSub]
+    live_tick_sub: LiveTickSub
     output: Output

@@ -198,31 +198,47 @@ def add_abort_dump_args(parser: ArgumentParser) -> ArgumentParser:
         "--dump_prefix",
         type=str,
         default=DUMP_PREFIX,
-        help=f"Prefix used for generated dump filenames (default: '{DUMP_PREFIX}').",
+        help=(
+            "Prefix used for generated dump filenames "
+            f"(default: '{DUMP_PREFIX}')."
+        ),
     )
     group.add_argument(
         "--dump_directory",
         type=validate_dump_path,
         default=DUMP_DIRECTORY,
-        help=f"Directory in which abort dump files are stored (default: '{DUMP_DIRECTORY}').",
+        help=(
+            "Directory in which abort dump files are stored "
+            f"(default: '{DUMP_DIRECTORY}')."
+        ),
     )
     group.add_argument(
         "--dump_file_date_format",
         type=validate_filename_date_format,
         default=DUMP_FILE_DATE_FORMAT,
-        help=f"strftime format used to generate the timestamp in dump filenames (default: '{DUMP_FILE_DATE_FORMAT}').",
+        help=(
+            "strftime format used to generate the timestamp in dump "
+            "filenames (default: "
+            f"'{DUMP_FILE_DATE_FORMAT.replace('%', '%%')}')."
+        ),
     )
     group.add_argument(
         "--dump_file_timezone",
         type=validate_timezone,
         default=str(DUMP_FILE_TIMEZONE),
-        help=f"Timezone used when generating timestamps in dump filenames (default: '{DUMP_FILE_TIMEZONE}').",
+        help=(
+            "Timezone used when generating timestamps in dump filenames "
+            f"(default: '{DUMP_FILE_TIMEZONE}')."
+        ),
     )
     group.add_argument(
         "--dump_compressed",
         type=validate_bool,
         default=DUMP_FILE_COMPRESSED,
-        help=f"Compress dump files using XZ with CRC64 integrity checking (default: {DUMP_FILE_COMPRESSED}).",
+        help=(
+            "Compress dump files using XZ with CRC64 integrity checking "
+            f"(default: {DUMP_FILE_COMPRESSED})."
+        ),
     )
 
     return parser

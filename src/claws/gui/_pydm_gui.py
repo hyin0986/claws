@@ -1,7 +1,5 @@
 import pyrogue.pydm
-from axi_soc_7000_core.hardware.red_pitaya_stemlab_125_14.gui.GuiTop import (
-    GuiTop,
-)
+from abort_trigger_daq.gui.DevGuiTop import GuiTop
 
 from claws.data._pyrogue_cfgs import ZMQCfg
 

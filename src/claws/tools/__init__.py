@@ -4,7 +4,7 @@ from ._enable_write_access import (
     EnableWriteAccess,
     EnableWriteWrapper,
 )
-from ._enum_fields import enum_fields
+from ._enum_fields import enum_options
 from ._float_enum import FloatEnum
 from ._setup_logger import setup_logger
 
@@ -14,6 +14,6 @@ __all__ = [
     "EnableWriteWrapper",
     "FloatEnum",
     "downsample_max",
-    "enum_fields",
+    "enum_options",
     "setup_logger",
 ]

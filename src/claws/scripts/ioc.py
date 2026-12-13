@@ -5,12 +5,17 @@ from dataclasses import replace
 from datetime import timedelta
 from string import Template
 
-from softioc import asyncio_dispatcher, builder, softioc
+from softioc import alarm, asyncio_dispatcher, builder, softioc
 
 from claws.client._async_rogue_req_client import AsyncRogueREQClient
 from claws.client._async_rogue_sub_client import AsyncRogueSUBClient
 from claws.client._device import Device
-from claws.client._device_sub_registers import WAVEFORM_REGISTER, WaveformSub
+from claws.client._device_sub_registers import (
+    LIVE_TICK_REGISTER,
+    WAVEFORM_REGISTER,
+    LiveTickSub,
+    WaveformSub,
+)
 from claws.client._register import Register
 from claws.client._subscription_protocol import SubscriptionProtocol
 from claws.data._fsm_cfg import Clients, FSMCfg, PVs
@@ -108,6 +113,17 @@ async def _initialize(
         ): wavefrom_sub
         for adc, wavefrom_sub in enumerate(waveform_subs)
     }
+
+    LIVE_TICK_PATH = Template("${PARENT}.Time")
+    live_tick_sub = LiveTickSub(timeout=timedelta(seconds=root_cfg.timeout))
+    subs.update(
+        {
+            replace(
+                LIVE_TICK_REGISTER,
+                path=LIVE_TICK_PATH.substitute(PARENT=root_cfg.name),
+            ): live_tick_sub
+        }
+    )
     subs.update(
         pvs.trigger_control.to_sub(
             enable_cfg_writes, trigger_registers.control
@@ -123,7 +139,10 @@ async def _initialize(
         subs.update(pv.to_sub(enable_cfg_writes, tot))
 
     fsm_pvs = FSMPVs.with_prefix(
-        ioc_cfg.prefix, state_enum=StateEnum, request_enum=RequestEnum
+        ioc_cfg.prefix,
+        state_enum=StateEnum,
+        request_enum=RequestEnum,
+        state_enum_severity_map={StateEnum.ERROR: alarm.MAJOR_ALARM},
     )
 
     sub_client = AsyncRogueSUBClient(zmq_cfg, subs=subs)
@@ -131,6 +150,7 @@ async def _initialize(
         clients=Clients(subscription=sub_client, device=device),
         pvs=pvs,
         enable_cfg_write_access=enable_cfg_writes,
+        live_tick_sub=live_tick_sub,
         waveform_subs=waveform_subs,
         output=Output.with_abort_dump_cfg(dump_cfg),
     )
