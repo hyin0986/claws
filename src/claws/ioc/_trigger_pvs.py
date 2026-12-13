@@ -261,6 +261,7 @@ class TriggerControlPVs:
     enable_time_over_threshold: ProcessDeviceSupportOut
     enable_channel_0: ProcessDeviceSupportOut
     enable_channel_1: ProcessDeviceSupportOut
+    trigger_delay: ProcessDeviceSupportOut
 
     @staticmethod
     def with_prefix(
@@ -292,6 +293,14 @@ class TriggerControlPVs:
                 **enum_fields(Enabled),
                 validate=validate,
             ),
+            trigger_delay=builder.longOut(
+                f"{prefix}:TRG_DLY",
+                EGU="clock cycles",
+                MDEL=0,
+                LOPR=2,
+                HOPR=0xFFFF,
+                validate=validate,
+            ),
         )
 
     def set(self, cfg: TriggerControlCfg, process: bool = False) -> None:
@@ -301,6 +310,7 @@ class TriggerControlPVs:
         self.enable_time_over_threshold.set(
             cfg.enable_time_over_threshold, process=process
         )
+        self.trigger_delay.set(cfg.trigger_delay, process=process)
 
     def to_cfg(self) -> TriggerControlCfg:
         return TriggerControlCfg(
@@ -310,6 +320,7 @@ class TriggerControlPVs:
             ),
             enable_channel_0=Enabled(self.enable_channel_0.get()),
             enable_channel_1=Enabled(self.enable_channel_1.get()),
+            trigger_delay=self.trigger_delay.get(),
         )
 
     def to_sub(
@@ -332,5 +343,8 @@ class TriggerControlPVs:
             ),
             registers.enable_channel_1: EnableWriteWrapper.with_write_access(
                 access, SubIntEnum[Enabled](self.enable_channel_1)
+            ),
+            registers.trigger_delay: EnableWriteWrapper.with_write_access(
+                access, SubInt(self.trigger_delay)
             ),
         }

@@ -24,6 +24,8 @@ from ._unpacker import (
 _UNPACK_UINT32: Final[UnpackProtocol[int]] = UnpackInt(unsigned=True, bits=32)
 """Unsigned 32-bit integer unpacker."""
 
+_UNPACK_TRG_DELAY: Final[UnpackProtocol[int]] = UnpackInt(unsigned=True, bits=32, lower=2)
+
 _UNPACK_UINT16: Final[UnpackProtocol[int]] = UnpackInt(unsigned=True, bits=16)
 """Unsigned 16-bit integer unpacker."""
 
@@ -289,7 +291,7 @@ ENABLE_CHANNEL_1_REGISTER: Register[Enabled] = Register(
 TRIGGER_DELAY_REGISTER: Register[int] = Register(
     access=Access.RW,
     path="TrigDly",
-    unpacker=_UNPACK_UINT32,
+    unpacker=_UNPACK_TRG_DELAY,
 )
 
 
@@ -302,7 +304,7 @@ class TriggerControlRegisters(ReadWriteDeviceRegister):
     enable_channel_0: Register[Enabled] = ENABLE_CHANNEL_0_REGISTER
     enable_channel_1: Register[Enabled] = ENABLE_CHANNEL_1_REGISTER
 
-    # trigger_delay: Register[int] = TRIGGER_DELAY_REGISTER
+    trigger_delay: Register[int] = TRIGGER_DELAY_REGISTER
 
     @staticmethod
     def with_parent_path(parent: str) -> "TriggerControlRegisters":

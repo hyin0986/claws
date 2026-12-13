@@ -1,19 +1,16 @@
 from dataclasses import asdict
 from typing import Final
 
+import abort_trigger_daq as target
+import axi_soc_7000_core.hardware.red_pitaya_stemlab_125_14 as hardware_core
 import psutil
-
 import rogue
 from pyrogue import Root
 from pyrogue.interfaces import ZmqServer
 from pyrogue.interfaces.stream import Fifo
 from pyrogue.utilities.fileio import StreamWriter
 
-import abort_trigger_daq as target
-import axi_soc_7000_core.hardware.red_pitaya_stemlab_125_14 as hardware_core
-
 from claws.data._pyrogue_cfgs import DeviceCfg, RootCfg, ZMQCfg
-
 
 _DEFAULT_ROOT_CFG: Final[RootCfg] = RootCfg()
 _DEFAULT_ZMQ_CFG: Final[ZMQCfg] = ZMQCfg()

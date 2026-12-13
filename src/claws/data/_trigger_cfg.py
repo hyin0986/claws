@@ -59,6 +59,7 @@ class TimeOverThresholdTriggerCfg(ThresholdTriggerCfg):
 
 @dataclass(slots=True, frozen=True)
 class TriggerControlCfg:
+    trigger_delay: int = 2
     enable_threshold: Enabled = Enabled.ENABLED
     enable_time_over_threshold: Enabled = Enabled.ENABLED
     enable_channel_0: Enabled = Enabled.ENABLED

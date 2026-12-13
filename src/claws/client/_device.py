@@ -125,6 +125,7 @@ async def _read_trigger_control(
         enable_channel_1=await _read_helper(
             client, registers.enable_channel_1
         ),
+        trigger_delay=await _read_helper(client, registers.trigger_delay),
     )
 
 
@@ -184,6 +185,9 @@ async def _write_trigger_control(
     )
     await _write_helper(
         client, registers.enable_channel_1, cfg.enable_channel_1
+    )
+    await _write_helper(
+        client, registers.trigger_delay, cfg.trigger_delay
     )
 
 
