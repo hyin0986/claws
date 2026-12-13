@@ -1,5 +1,6 @@
 import argparse
 import logging
+import sys
 from pathlib import Path
 
 import pyrogue
@@ -20,6 +21,8 @@ from claws.tools import setup_logger
 setup_logger(log_file=None, log_level=logging.INFO)
 _LOG = logging.getLogger("ZMQ SERVER")
 
+_DESCRIPTION = f"""{sys.argv[0].split('/')[-1]} connects to the Red Pitaya via the TCP socket and provides monitoring and control over a dedicated ZeroMQ server."""
+
 
 class _Arguments(ZMQArgs, DeviceArgs, RootArgs):
     dump_variables: Path
@@ -38,7 +41,7 @@ def _is_writeable_file(arg: str) -> Path:
 
 
 def parse_args() -> _Arguments:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=_DESCRIPTION)
 
     parser = add_zmq_args(parser)
     parser = add_device_args(parser)

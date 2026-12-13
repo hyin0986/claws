@@ -815,6 +815,39 @@ enums:
   - 'True'
   mode: RW
   name: enable
+  path: claws.DataWriter.enable
+  precision: null
+  type: bool
+  units: null
+- !claws.EnumLeafNode
+  description: Force read of device without recursion
+  enum_labels:
+  - 'False'
+  - 'True'
+  mode: WO
+  name: ReadDevice
+  path: claws.DataWriter.ReadDevice
+  precision: null
+  type: bool
+  units: null
+- !claws.EnumLeafNode
+  description: Status field which is True when the Data file is open.
+  enum_labels:
+  - 'False'
+  - 'True'
+  mode: RO
+  name: IsOpen
+  path: claws.DataWriter.IsOpen
+  precision: null
+  type: bool
+  units: null
+- !claws.EnumLeafNode
+  description: Determines if device is enabled for hardware access
+  enum_labels:
+  - 'False'
+  - 'True'
+  mode: RW
+  name: enable
   path: claws.AdcDropFifo[0].enable
   precision: null
   type: bool
@@ -2735,6 +2768,97 @@ variables:
   path: claws.Zynq7SoC.Application.FrameRateLimiter.BackpressureMode
   precision: null
   type: UInt1
+  units: null
+- !claws.LeafNode
+  description: Force write of device without recursion
+  mode: WO
+  name: WriteDevice
+  path: claws.DataWriter.WriteDevice
+  precision: null
+  type: str
+  units: null
+- !claws.LeafNode
+  description: Data file for storing frames for connected streams.This is the file
+    opened when the Open command is executed.
+  mode: RW
+  name: DataFile
+  path: claws.DataWriter.DataFile
+  precision: null
+  type: str
+  units: null
+- !claws.LeafNode
+  description: Open data file. The new file name will be the contents of the DataFile
+    variable.
+  mode: WO
+  name: Open
+  path: claws.DataWriter.Open
+  precision: null
+  type: int
+  units: null
+- !claws.LeafNode
+  description: Close data file.
+  mode: WO
+  name: Close
+  path: claws.DataWriter.Close
+  precision: null
+  type: int
+  units: null
+- !claws.LeafNode
+  description: File buffering size. Enables caching of data before call to file system.
+  mode: RW
+  name: BufferSize
+  path: claws.DataWriter.BufferSize
+  precision: null
+  type: UInt32
+  units: null
+- !claws.LeafNode
+  description: Maximum size for an individual file. Setting to a non zero splits the
+    run data into multiple files.
+  mode: RW
+  name: MaxFileSize
+  path: claws.DataWriter.MaxFileSize
+  precision: null
+  type: UInt64
+  units: null
+- !claws.LeafNode
+  description: Size of current data files in bytes.
+  mode: RO
+  name: CurrentSize
+  path: claws.DataWriter.CurrentSize
+  precision: null
+  type: UInt64
+  units: null
+- !claws.LeafNode
+  description: Total bytes written.
+  mode: RO
+  name: TotalSize
+  path: claws.DataWriter.TotalSize
+  precision: null
+  type: UInt64
+  units: null
+- !claws.LeafNode
+  description: Instantaneous write bandwidth in bytes per second.
+  mode: RO
+  name: Bandwidth
+  path: claws.DataWriter.Bandwidth
+  precision: null
+  type: Float64
+  units: null
+- !claws.LeafNode
+  description: Total frames received and written.
+  mode: RO
+  name: FrameCount
+  path: claws.DataWriter.FrameCount
+  precision: null
+  type: UInt32
+  units: null
+- !claws.LeafNode
+  description: Auto create data file name using data and time.
+  mode: WO
+  name: AutoName
+  path: claws.DataWriter.AutoName
+  precision: null
+  type: int
   units: null
 - !claws.LeafNode
   description: Force write of device without recursion
