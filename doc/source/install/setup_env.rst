@@ -192,6 +192,8 @@ The following command-line entry points are available after installation:
 
 - ``claws_server`` - starts the ZeroMQ (ZMQ) server.
 - ``claws_pydm`` - starts the PyDM graphical interface.
+- ``claws_ioc`` - starts the EPICS IOC
+- ``claws_dump_dotenv`` - dumps the default ``dotenv``
 
 For example, to start the ZMQ server:
 

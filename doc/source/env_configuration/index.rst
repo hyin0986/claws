@@ -6,7 +6,8 @@ device connection, Rogue streaming interfaces, ZeroMQ communication,
 EPICS IOC, and abort dump handling.
 
 The default configuration is stored in a ``dotenv`` file located at
-``src/claws/resources/dotenvs/default_cfg.env``.
+``src/claws/resources/dotenvs/default_cfg.env``. It's content can be dumped
+with ``claws_dump_dotenv``.
 
 At startup, the application loads this file and adds any environment
 variables that are not already defined. Existing environment variables
@@ -32,6 +33,11 @@ applications:
 .. code-block:: console
 
    $ set -a; source [modified dotenv file]; set +a
+
+.. note::
+
+  Docker compose or systemd service can be configured to load a specialized
+  ``dotenv`` file.
 
 The following sections describe the available configuration variables.
 
