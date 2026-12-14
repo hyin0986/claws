@@ -38,6 +38,7 @@ packages = ["claws", "abort_trigger_daq", "axi_soc_7000_core"]
 claws_server = "claws.scripts.zmq_server:main"
 claws_pydm = "claws.scripts.pydm_gui:main"
 claws_ioc = "claws.scripts.ioc:main"
+claws_dump_dotenv = "claws.scripts.dump_dotenv:main"
 
 
 [tool.setuptools.package-data]
