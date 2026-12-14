@@ -185,8 +185,7 @@ To display the available command-line options, run:
 
      Compression uses XZ with CRC64 integrity checking when enabled.
 
-     Example filename:
-       claws_2026-12-14T17-00-48-789409+0900.yaml
+     Example filename: claws_2026-12-14T17-00-48-789409+0900.yaml
 
      Default output directory: /home/hyin/dump
 

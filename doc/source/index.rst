@@ -17,3 +17,4 @@ documentation for details.
 
    overview/index.rst
    install/install.rst
+   env_configuration/index.rst
