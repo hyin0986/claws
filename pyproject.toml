@@ -19,7 +19,14 @@ name = "claws"
 authors = [{ name = "claws", email = "/dev/null@belle2.org" }]
 license = "MIT"
 dynamic = ["version"]
-dependencies = ["python-dotenv", "pyyaml", "softioc", "aiofiles", "psutil"]
+dependencies = [
+    "python-dotenv",
+    "pyyaml",
+    "softioc",
+    "aiofiles",
+    "psutil",
+    "systemd-python",
+]
 
 
 [tool.setuptools]
