@@ -18,3 +18,4 @@ documentation for details.
    overview/index.rst
    install/index.rst
    env_configuration/index.rst
+   fsm/index.rst

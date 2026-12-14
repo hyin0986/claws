@@ -58,7 +58,7 @@ the Red Pitaya, as well as the default ZeroMQ server endpoint.
 
 * ``ROGUE_MEM_MAP_PORT``: TCP port used for memory-mapped register access
   (default: ``9000``).
-``ROGUE_ADC_BASE_PORT``: Base TCP port for the ADC streaming interfaces
+* ``ROGUE_ADC_BASE_PORT``: Base TCP port for the ADC streaming interfaces
   (default: ``10000``). Each ADC stream uses consecutive TCP ports,
   starting at ``ROGUE_ADC_BASE_PORT + 2 * ADC``, where ``ADC`` is the
   zero-based ADC index in the range ``[0, DEVICE_ADCS)``.
