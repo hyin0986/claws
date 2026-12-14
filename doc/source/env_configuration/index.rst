@@ -26,6 +26,9 @@ the application. For example:
    $ claws_server
    # Connects to the Red Pitaya at 10.0.0.2.
 
+   $ claws_ioc --ioc_prefix "CLAWS:IR"
+   # command line args are also supported, -h for more details.
+
 Alternatively, you can create a copy of the default ``dotenv`` file,
 modify its values, and export the variables before starting the
 applications:
@@ -41,6 +44,7 @@ applications:
 
 The following sections describe the available configuration variables.
 
+
 Device Settings
 ---------------
 
@@ -55,6 +59,7 @@ parameters.
   transfers (default: ``0x4000``).
 * ``DEVICE_SAMPLE_RATE_HZ``: ADC sampling frequency in Hz
   (default: ``125000000``, or 125 MHz).
+
 
 Rogue Streaming Ports and Hosts
 -------------------------------
@@ -80,6 +85,7 @@ the Red Pitaya, as well as the default ZeroMQ server endpoint.
 * ``ROGUE_TIMEOUT``: Maximum time in seconds to wait for a device
   communication response (default: ``1.0``).
 
+
 ZeroMQ Client Configuration
 ---------------------------
 
@@ -89,6 +95,7 @@ server.
 * ``ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES``: Maximum number of consecutive
   communication failures tolerated before the client is considered
   disconnected (default: ``5``).
+
 
 IOC Configuration
 -----------------
@@ -100,6 +107,7 @@ namespace and startup output.
   (default: ``CLAWS``).
 * ``IOC_PRINT_PV_NAMES``: Whether to print all registered EPICS process
   variable names during IOC startup (default: ``true``).
+
 
 Abort Dump Configuration
 ------------------------
