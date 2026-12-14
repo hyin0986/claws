@@ -112,49 +112,97 @@ To display the available command-line options, run:
 claws_ioc
 ---------
 
+The ``claws_ioc`` executable starts the EPICS V3 SoftIOC and connects
+to the Rogue ZeroMQ server. It monitors device data and status updates
+and manages system configuration and control through a finite state
+machine (FSM).
+
+Upon a beam abort, ADC waveforms from both beams are captured and
+saved to dump files in YAML format. Optionally, the dump files can be
+compressed using XZ compression with CRC64 integrity checking.
+
+To display the available command-line options, run:
 
 .. code-block:: console
 
-    claws_ioc -h
-    usage: claws_ioc [-h] [--ioc_prefix IOC_PREFIX] [--ioc_print_pv_names IOC_PRINT_PV_NAMES] [--zmq_host ZMQ_HOST] [--zmq_base_port ZMQ_BASE_PORT] [--root_name ROOT_NAME] [--root_timeout ROOT_TIMEOUT] [--dump_prefix DUMP_PREFIX] [--dump_directory DUMP_DIRECTORY] [--dump_file_date_format DUMP_FILE_DATE_FORMAT] [--dump_file_timezone DUMP_FILE_TIMEZONE] [--dump_compressed DUMP_COMPRESSED]
+   $ claws_ioc -h
+   usage: claws_ioc [-h] [--ioc_prefix IOC_PREFIX]
+                    [--ioc_print_pv_names IOC_PRINT_PV_NAMES]
+                    [--zmq_host ZMQ_HOST] [--zmq_base_port ZMQ_BASE_PORT]
+                    [--root_name ROOT_NAME] [--root_timeout ROOT_TIMEOUT]
+                    [--dump_prefix DUMP_PREFIX]
+                    [--dump_directory DUMP_DIRECTORY]
+                    [--dump_file_date_format DUMP_FILE_DATE_FORMAT]
+                    [--dump_file_timezone DUMP_FILE_TIMEZONE]
+                    [--dump_compressed DUMP_COMPRESSED]
 
-    options:
-    -h, --help            show this help message and exit
+   The IOC connects to the ZeroMQ server and monitors device data and
+   status updates. It manages system configuration and control through
+   a finite state machine. Upon a beam abort, ADC waveforms from both
+   beams are captured and saved to a dump file.
 
-    IOC:
-    Configuration of the EPICS SoftIOC, including its PV namespace and startup output.
+   options:
+     -h, --help            show this help message and exit
 
-    --ioc_prefix IOC_PREFIX
-                            Prefix applied to all EPICS process variable names (default: 'CLAWS').
-    --ioc_print_pv_names IOC_PRINT_PV_NAMES
-                            Print all registered EPICS PV names during IOC startup (default: True).
+   IOC:
+     Configuration of the EPICS SoftIOC, including its PV namespace
+     and startup output.
 
-    ZMQ:
-    Connection settings for the Rogue ZMQ server. The server provides the device tree through two TCP endpoints: - JSON protocol: [zmq_host]:[zmq_base_port] - Binary protocol: [zmq_host]:[zmq_base_port + 1]
+     --ioc_prefix IOC_PREFIX
+                           Prefix applied to all EPICS process variable
+                           names (default: 'CLAWS').
+     --ioc_print_pv_names IOC_PRINT_PV_NAMES
+                           Print all registered EPICS PV names during
+                           IOC startup (default: True).
 
-    --zmq_host ZMQ_HOST   Hostname or IP address of the ZMQ server (default: 0.0.0.0).
-    --zmq_base_port ZMQ_BASE_PORT
-                            TCP port for the JSON endpoint; the binary endpoint uses the next port (default: 9099).
+   ZMQ:
+     Connection settings for the Rogue ZeroMQ server. The server
+     provides the device tree through two TCP endpoints:
+       - JSON protocol: <zmq_host>:<zmq_base_port>
+       - Binary protocol: <zmq_host>:<zmq_base_port + 1>
 
-    Device Tree:
-    Configuration of the Rogue device tree root node and communication timeout.
+     --zmq_host ZMQ_HOST   Hostname or IP address of the ZMQ server
+                           (default: 0.0.0.0).
+     --zmq_base_port ZMQ_BASE_PORT
+                           TCP port for the JSON endpoint. The binary
+                           endpoint uses the next port (default: 9099).
 
-    --root_name ROOT_NAME
-                            Name of the device tree root node, also used as the ZMQ path prefix (default: 'claws').
-    --root_timeout ROOT_TIMEOUT
-                            Maximum time in seconds to wait for a device communication response (default: 1.00).
+   Device Tree:
+     Configuration of the Rogue device tree root node and communication
+     timeout.
 
-    Abort Dump:
-    Configuration of the beam abort dump files. Each dump is written as a YAML file containing the abort data. The filename consists of the configured prefix, a timestamp, and the file extension. Compression uses XZ with CRC64 when enabled. Example filename: claws_2026-12-13T20-44-47-527738+0900.yaml Default output directory: /home/hyin/dump
+     --root_name ROOT_NAME
+                           Name of the device tree root node, also used
+                           as the ZMQ path prefix (default: 'claws').
+     --root_timeout ROOT_TIMEOUT
+                           Maximum time in seconds to wait for a device
+                           communication response (default: 1.00).
 
-    --dump_prefix DUMP_PREFIX
-                            Prefix used for generated dump filenames (default: 'claws').
-    --dump_directory DUMP_DIRECTORY
-                            Directory in which abort dump files are stored (default: '/home/hyin/dump').
-    --dump_file_date_format DUMP_FILE_DATE_FORMAT
-                            strftime format used to generate the timestamp in dump filenames (default: '%Y-%m-%dT%H-%M-%S-%f%z').
-    --dump_file_timezone DUMP_FILE_TIMEZONE
-                            Timezone used when generating timestamps in dump filenames (default: 'Asia/Tokyo').
-    --dump_compressed DUMP_COMPRESSED
-                            Compress dump files using XZ with CRC64 integrity checking (default: False).
+   Abort Dump:
+     Configuration of the beam abort dump files. Each dump is written
+     as a YAML file containing the abort data. The filename consists
+     of the configured prefix, a timestamp, and the file extension.
 
+     Compression uses XZ with CRC64 integrity checking when enabled.
+
+     Example filename:
+       claws_2026-12-14T17-00-48-789409+0900.yaml
+
+     Default output directory: /home/hyin/dump
+
+     --dump_prefix DUMP_PREFIX
+                           Prefix used for generated dump filenames
+                           (default: 'claws').
+     --dump_directory DUMP_DIRECTORY
+                           Directory in which abort dump files are stored
+                           (default: '/home/hyin/dump').
+     --dump_file_date_format DUMP_FILE_DATE_FORMAT
+                           strftime format used to generate the timestamp
+                           in dump filenames
+                           (default: '%Y-%m-%dT%H-%M-%S-%f%z').
+     --dump_file_timezone DUMP_FILE_TIMEZONE
+                           Timezone used when generating timestamps in
+                           dump filenames (default: 'Asia/Tokyo').
+     --dump_compressed DUMP_COMPRESSED
+                           Compress dump files using XZ with CRC64
+                           integrity checking (default: False).

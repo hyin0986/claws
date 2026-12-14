@@ -48,13 +48,16 @@ from claws.tools import EnableWriteAccess, setup_logger
 
 setup_logger(log_file=None, log_level=logging.INFO)
 _LOG = logging.getLogger("IOC")
-
+_DESCRIPTION = """The IOC connects to the ZeroMQ server and monitors
+    device data and status updates. It manages the system configuration
+    and control through a finite state machine. Upon a beam abort,
+    ADC waveforms from both beams are captured and saved to a dump file."""
 
 class _Args(IOCArgs, ZMQArgs, RootArgs, AbortDumpArgs): ...
 
 
 def parse_args() -> _Args:
-    parser = ArgumentParser()
+    parser = ArgumentParser(description=_DESCRIPTION)
     add_ioc_args(parser)
     add_zmq_args(parser)
     add_root_args(parser)
