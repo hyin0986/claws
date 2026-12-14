@@ -87,11 +87,22 @@ System architecture flowchart
 Communication overview
 ----------------------
 
-| Component | Communication | Purpose |
-|---|---|---|
-| Red Pitaya ↔ ZMQ Server | TCP | Register access and ADC data streaming |
-| PyDM ↔ ZMQ Server | ZMQ | Expert access, monitoring, control, and configuration (read/write) |
-| EPICS V3 ↔ ZMQ Server | ZMQ (to be implemented) | PV updates, monitoring, and configuration |
+.. list-table::
+   :header-rows: 1
+   :widths: 25 20 55
+
+   * - Component
+     - Communication
+     - Purpose
+   * - Red Pitaya ↔ ZMQ Server
+     - TCP
+     - Register access and ADC data streaming.
+   * - PyDM ↔ ZMQ Server
+     - ZMQ
+     - Expert access, monitoring, control, and configuration (read/write).
+   * - EPICS V3 ↔ ZMQ Server
+     - ZMQ (to be implemented)
+     - PV updates, monitoring, and configuration.
 
 **Note:** The ZMQ Server acts as the central communication and control layer.
 PyDM provides direct expert-level read/write access through ZMQ, while the EPICS V3

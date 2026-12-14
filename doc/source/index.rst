@@ -16,5 +16,5 @@ documentation for details.
    :caption: Contents:
 
    overview/index.rst
-   install/install.rst
+   install/index.rst
    env_configuration/index.rst

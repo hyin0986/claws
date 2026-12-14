@@ -1,7 +1,7 @@
 Setup Environment
 =================
 
-This section describes how to set up the software environment for
+This section describes how to Setup the software environment for
 ``claws``, including the required dependencies and Python packages.
 It covers both development and deployment installations, using
 Miniforge and Conda to manage the hardware-related dependencies.
@@ -77,8 +77,8 @@ To deactivate the environment, run:
    arguments (e.g. ``GitPython`` and ``--no-build-isolation``).
 
 
-Set Up the Python Virtual Environment and Development Dependencies
--------------------------------------------------------------------
+Setup the Python Virtual Environment and Development Dependencies
+-----------------------------------------------------------------
 
 Most graphical editors use Python virtual environments (``venv``) to
 manage project dependencies and language server configurations.
@@ -141,8 +141,8 @@ The virtual environment can be removed by simply deleting the
    ``claws_env`` every time you activate ``.venv``.
 
 
-Set Up the ``claws`` Python Package
------------------------------------
+Setup the ``claws`` Python Package
+----------------------------------
 
 Creating the ``claws_env`` Conda environment is required for both
 development and deployment. The difference is in how the ``claws``
