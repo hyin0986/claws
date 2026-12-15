@@ -1,0 +1,23 @@
+[Unit]
+Description="CLAWS IOC at %i"
+After=network.target claws_server@%i.service
+Requires=claws_server@%i.service
+
+[Service]
+Type=simple
+User=claws
+Group=claws
+
+WorkingDirectory=%h
+EnvironmentFile=%h/dotenvs/%i.env
+ExecStart=%h/venv_claws_ioc/bin/claws_ioc
+
+Restart=always
+RestartSec=5
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=claws_ioc_%i
+
+[Install]
+WantedBy=multi-user.target

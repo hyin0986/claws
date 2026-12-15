@@ -1,0 +1,22 @@
+[Unit]
+Description="Rogue ZMQ Server at %i"
+After=network.target
+
+[Service]
+Type=simple
+User=claws
+Group=claws
+
+WorkingDirectory=%h
+EnvironmentFile=%h/dotenvs/%i.env
+ExecStart=%h/venv_claws_ioc/bin/claws_server
+
+Restart=always
+RestartSec=5
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=claws_server_%i
+
+[Install]
+WantedBy=multi-user.target

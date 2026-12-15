@@ -1,3 +1,5 @@
+.. _install.installed_executables.installed_executables:
+
 Installed Executables
 =====================
 
@@ -10,6 +12,8 @@ The ``claws`` package provides the following command-line executables:
 3. ``claws_ioc`` - Starts the EPICS V3 IOC, providing the EPICS interface
    and system state machine.
 
+
+.. _install.installed_executables.claws_server:
 
 claws_server
 ------------
@@ -75,6 +79,9 @@ To display the available command-line options, run:
                            Maximum time in seconds to wait for a device
                            communication response (default: 1.00).
 
+
+.. _install.installed_executables.claws_pydm:
+
 claws_pydm
 ----------
 
@@ -109,10 +116,12 @@ To display the available command-line options, run:
                            uses the next port (default: 9099).
 
 
+.. _install.installed_executables.claws_ioc:
+
 claws_ioc
 ---------
 
-The ``claws_ioc`` executable starts the EPICS V3 SoftIOC and connects
+The ``claws_ioc`` executable starts the EPICS V3/V4 SoftIOC and connects
 to the Rogue ZeroMQ server. It monitors device data and status updates
 and manages system configuration and control through a finite state
 machine (FSM).

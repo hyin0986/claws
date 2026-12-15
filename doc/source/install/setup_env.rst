@@ -1,3 +1,5 @@
+.. _install.index.setup_environment:
+
 Setup Environment
 =================
 
@@ -6,6 +8,8 @@ This section describes how to Setup the software environment for
 It covers both development and deployment installations, using
 Miniforge and Conda to manage the hardware-related dependencies.
 
+
+.. _install.index.setup_environment.install_miniforge:
 
 Install Miniforge
 -----------------
@@ -33,6 +37,8 @@ To initialize Conda in the current shell session, run:
 
    source "${HOME}/miniforge3/etc/profile.d/conda.sh"
 
+
+.. _install.index.setup_environment.create_a_conda_environment:
 
 Create a Conda Environment
 --------------------------
@@ -76,6 +82,8 @@ To deactivate the environment, run:
    possible, but requires additional packages and installation
    arguments (e.g. ``GitPython`` and ``--no-build-isolation``).
 
+
+.. _install.index.setup_environment.setup_python_virtual_environment:
 
 Setup the Python Virtual Environment and Development Dependencies
 -----------------------------------------------------------------
@@ -141,6 +149,8 @@ The virtual environment can be removed by simply deleting the
    ``claws_env`` every time you activate ``.venv``.
 
 
+.. _install.index.setup_environment.setup_claws_package:
+
 Setup the ``claws`` Python Package
 ----------------------------------
 
@@ -184,6 +194,8 @@ such as:
 - ``sphinx`` - documentation generation
 - ``pytest`` - automated testing
 
+
+.. _install.index.setup_environment.command_line_entry_points:
 
 Command-Line Entry Points
 -------------------------

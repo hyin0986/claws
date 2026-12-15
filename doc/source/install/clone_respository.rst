@@ -1,3 +1,5 @@
+.. _install.clone_repository.git_and_submodules:
+
 Git and Submodules
 ==================
 
