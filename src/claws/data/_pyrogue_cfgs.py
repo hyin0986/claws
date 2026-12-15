@@ -21,6 +21,7 @@ from claws.definitions import (
     ROGUE_ROOT_NAME,
     ROGUE_TIMEOUT,
     ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES,
+    ZMQ_SUB_LIVE_TICK_TIMEOUT,
     get_adc_stream_ports,
 )
 
@@ -34,8 +35,9 @@ class ZMQCfg:
 @dataclass(slots=True, frozen=True)
 class ZMQClientCfg(ZMQCfg):
     timeout: timedelta = timedelta(seconds=5)
+    sub_live_tick_timeout: timedelta = ZMQ_SUB_LIVE_TICK_TIMEOUT
+    max_consecutive_failures: int = ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES
     binary_protocol: bool = True
-    max_consecutive_failures = ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES
 
     def get_port(self) -> int:
         return self.port + 1 if self.binary_protocol else 0
@@ -43,7 +45,9 @@ class ZMQClientCfg(ZMQCfg):
 
 @dataclass(slots=True, frozen=True)
 class DeviceCfg:
-    host: str = "localhost"
+    host: str = ROGUE_DEFAULT_ZMQ_HOST
+    max_buffer_size: int = DEVICE_MAX_BUFFER_SIZE
+    sample_rate_hz: int = DEVICE_SAMPLE_RATE_HZ
     mem_map_port: int = ROGUE_MEM_MAP_PORT
     mem_map_offset: int = DEVICE_MEM_MAP_OFFSET
     adc_port_map: dict[int, int] = field(
@@ -51,8 +55,6 @@ class DeviceCfg:
             ROGUE_ADC_BASE_PORT, DEVICE_ADCS
         )
     )
-    max_buffer_size: int = DEVICE_MAX_BUFFER_SIZE
-    sample_rate_hz: int = DEVICE_SAMPLE_RATE_HZ
 
 
 @dataclass(slots=True, frozen=True)

@@ -1,5 +1,5 @@
 import tempfile
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from enum import IntEnum, unique
 from os import getenv
 from pathlib import Path
@@ -19,6 +19,10 @@ load_dotenv(DEFAULT_DOTENV_PATH, override=False)
 
 _TrueLiteral: TypeAlias = Literal["1", "true"]
 _FalseLiteral: TypeAlias = Literal["0", "false"]
+
+
+def validate_time_delta(arg: str) -> timedelta:
+    return timedelta(seconds=int(arg))
 
 
 def validate_bool(text: _TrueLiteral | _FalseLiteral | str) -> bool:
@@ -75,10 +79,10 @@ def validate_dump_path(arg: str) -> Path:
 ###############################################################################
 # Device Settings
 ###############################################################################
-DEVICE_ADCS = int(getenv("DEVICE_ADCS", "2"), 0)
+DEVICE_ADCS = int(getenv("DEVICE_ADCS", "2"))
 DEVICE_MEM_MAP_OFFSET = int(getenv("DEVICE_MEM_MAP_OFFSET", "0x40000000"), 0)
 DEVICE_MAX_BUFFER_SIZE = int(getenv("DEVICE_MAX_BUFFER_SIZE", "0x4000"), 0)
-DEVICE_SAMPLE_RATE_HZ = int(getenv("DEVICE_SAMPLE_RATE_HZ", "125000000"), 0)
+DEVICE_SAMPLE_RATE_HZ = int(getenv("DEVICE_SAMPLE_RATE_HZ", "125000000"))
 
 ###############################################################################
 # ROGUE ZQM, Streaming Ports and Hosts
@@ -105,6 +109,9 @@ def get_adc_stream_ports(
 ###############################################################################
 ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES = int(
     getenv("ZMQ_CLIENT_MAX_CONSECUTIVE_FAILURES", "5")
+)
+ZMQ_SUB_LIVE_TICK_TIMEOUT = timedelta(
+    seconds=float(getenv("ZMQ_SUB_LIVE_TICK_TIMEOUT", "5.0"))
 )
 
 ###############################################################################

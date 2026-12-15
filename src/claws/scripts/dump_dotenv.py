@@ -1,6 +1,6 @@
 from argparse import ArgumentParser, Namespace
-from pathlib import Path
 from logging import getLogger
+from pathlib import Path
 
 from claws.resources.dotenvs import DEFAULT_DOTENV_PATH
 from claws.tools import setup_logger
@@ -33,7 +33,7 @@ def parse_args():
         default=None,
         help=(
             "File path to record the dotenv content, "
-            "if None dumps the content to stdout. Default is None."
+            "if None the content is dumped to stdout. Default is None."
         ),
     )
 

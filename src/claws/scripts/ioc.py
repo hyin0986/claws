@@ -38,11 +38,11 @@ from claws.scripts._parse_args_helper import (
     AbortDumpArgs,
     IOCArgs,
     RootArgs,
-    ZMQArgs,
+    ZMQClientArgs,
     add_abort_dump_args,
     add_ioc_args,
     add_root_args,
-    add_zmq_args,
+    add_zmq_client_args,
 )
 from claws.tools import EnableWriteAccess, setup_logger
 
@@ -53,13 +53,14 @@ _DESCRIPTION = """The IOC connects to the ZeroMQ server and monitors
     and control through a finite state machine. Upon a beam abort,
     ADC waveforms from both beams are captured and saved to a dump file."""
 
-class _Args(IOCArgs, ZMQArgs, RootArgs, AbortDumpArgs): ...
+
+class _Args(IOCArgs, ZMQClientArgs, RootArgs, AbortDumpArgs): ...
 
 
 def parse_args() -> _Args:
     parser = ArgumentParser(description=_DESCRIPTION)
     add_ioc_args(parser)
-    add_zmq_args(parser)
+    add_zmq_client_args(parser)
     add_root_args(parser)
     add_abort_dump_args(parser)
     return parser.parse_args(namespace=_Args())
@@ -113,12 +114,12 @@ async def _initialize(
         replace(
             WAVEFORM_REGISTER,
             path=WAVEFORM_PATH.substitute(PARENT=root_cfg.name, ADC=adc),
-        ): wavefrom_sub
-        for adc, wavefrom_sub in enumerate(waveform_subs)
+        ): waveform_sub
+        for adc, waveform_sub in enumerate(waveform_subs)
     }
 
     LIVE_TICK_PATH = Template("${PARENT}.Time")
-    live_tick_sub = LiveTickSub(timeout=timedelta(seconds=root_cfg.timeout))
+    live_tick_sub = LiveTickSub(timeout=zmq_cfg.sub_live_tick_timeout)
     subs.update(
         {
             replace(
@@ -188,6 +189,7 @@ def main() -> None:
         host=args.zmq_host,
         port=args.zmq_base_port,
         timeout=timedelta(seconds=1),
+        sub_live_tick_timeout=args.zmq_sub_live_tick_timeout,
     )
     ioc_cfg = IOCCfg(
         prefix=args.ioc_prefix,

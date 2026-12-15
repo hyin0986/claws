@@ -21,7 +21,9 @@ from claws.tools import setup_logger
 setup_logger(log_file=None, log_level=logging.INFO)
 _LOG = logging.getLogger("ZMQ SERVER")
 
-_DESCRIPTION = f"""{sys.argv[0].split('/')[-1]} connects to the Red Pitaya via the TCP socket and provides monitoring and control over a dedicated ZeroMQ server."""
+_DESCRIPTION = f"""{sys.argv[0].split("/")[-1]} connects to the Red Pitaya via 
+the TCP socket and provides monitoring and control over a dedicated ZeroMQ 
+server."""
 
 
 class _Arguments(ZMQArgs, DeviceArgs, RootArgs):

@@ -1,6 +1,5 @@
 from argparse import ArgumentParser, Namespace
-from datetime import datetime
-from logging import getLogger
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Final
 from zoneinfo import ZoneInfo
@@ -21,13 +20,13 @@ from claws.definitions import (
     ROGUE_MEM_MAP_PORT,
     ROGUE_ROOT_NAME,
     ROGUE_TIMEOUT,
+    ZMQ_SUB_LIVE_TICK_TIMEOUT,
     validate_bool,
     validate_dump_path,
     validate_filename_date_format,
+    validate_time_delta,
     validate_timezone,
 )
-
-_LOG = getLogger(__name__)
 
 
 class ZMQArgs(Namespace):
@@ -52,14 +51,71 @@ def add_zmq_args(parser: ArgumentParser) -> ArgumentParser:
         "--zmq_host",
         type=str,
         default=ROGUE_DEFAULT_ZMQ_HOST,
-        help=f"Hostname or IP address of the ZMQ server (default: {ROGUE_DEFAULT_ZMQ_HOST}).",
+        help=(
+            "Hostname or IP address of the ZMQ server "
+            f"(default: {ROGUE_DEFAULT_ZMQ_HOST})."
+        ),
     )
     group.add_argument(
         "--zmq_base_port",
         type=int,
         default=ROGUE_DEFAULT_ZMQ_BASE_PORT,
-        help=f"TCP port for the JSON endpoint; the binary endpoint uses the next port (default: {ROGUE_DEFAULT_ZMQ_BASE_PORT}).",
+        help=(
+            "TCP port for the JSON endpoint; the binary endpoint uses the "
+            f"next port (default: {ROGUE_DEFAULT_ZMQ_BASE_PORT})."
+        ),
     )
+    return parser
+
+
+_ZMQ_CLIENT_DESCRIPTION: Final[str] = """
+Connection settings for the Rogue ZMQ client.
+
+The server provides the device tree through two TCP endpoints:
+  - JSON protocol:   [zmq_host]:[zmq_base_port]
+  - Binary protocol: [zmq_host]:[zmq_base_port + 1]
+"""
+
+
+class ZMQClientArgs(Namespace):
+    zmq_host: str
+    zmq_base_port: int
+    zmq_sub_live_tick_timeout: timedelta
+
+
+def add_zmq_client_args(parser: ArgumentParser) -> ArgumentParser:
+    group = parser.add_argument_group(
+        title="ZMQ Client", description=_ZMQ_CLIENT_DESCRIPTION
+    )
+    group.add_argument(
+        "--zmq_host",
+        type=str,
+        default=ROGUE_DEFAULT_ZMQ_HOST,
+        help=(
+            "Hostname or IP address of the ZMQ server "
+            f"(default: {ROGUE_DEFAULT_ZMQ_HOST})."
+        ),
+    )
+    group.add_argument(
+        "--zmq_base_port",
+        type=int,
+        default=ROGUE_DEFAULT_ZMQ_BASE_PORT,
+        help=(
+            "TCP port for the JSON endpoint; the binary endpoint uses the "
+            f"next port (default: {ROGUE_DEFAULT_ZMQ_BASE_PORT})."
+        ),
+    )
+
+    group.add_argument(
+        "--device_live_tick_timeout",
+        type=validate_time_delta,
+        default=ZMQ_SUB_LIVE_TICK_TIMEOUT,
+        help=(
+            "Timeout for ZeroMQ timestamp updates before triggering ERROR "
+            f"(default: {ZMQ_SUB_LIVE_TICK_TIMEOUT.total_seconds()}s)."
+        ),
+    )
+
     return parser
 
 
@@ -87,19 +143,28 @@ def add_device_args(parser: ArgumentParser) -> ArgumentParser:
         "--device_host",
         type=str,
         default=ROGUE_DEVICE_HOST,
-        help=f"Hostname or IP address of the Red Pitaya (default: {ROGUE_DEVICE_HOST}).",
+        help=(
+            "Hostname or IP address of the Red Pitaya "
+            f"(default: {ROGUE_DEVICE_HOST})."
+        ),
     )
     group.add_argument(
         "--device_mem_port",
         type=int,
         default=ROGUE_MEM_MAP_PORT,
-        help=f"TCP port for AXI memory-mapped register access (default: {ROGUE_MEM_MAP_PORT}).",
+        help=(
+            "TCP port for AXI memory-mapped register access "
+            f"(default: {ROGUE_MEM_MAP_PORT})."
+        ),
     )
     group.add_argument(
         "--device_adc_base_port",
         type=int,
         default=ROGUE_ADC_BASE_PORT,
-        help=f"Base TCP port for the ADC streams; the second stream uses the port at base + 2 (default: {ROGUE_ADC_BASE_PORT}).",
+        help=(
+            "Base TCP port for the ADC streams; the second stream uses "
+            f"the port at base + 2 (default: {ROGUE_ADC_BASE_PORT})."
+        ),
     )
     return parser
 
@@ -123,13 +188,19 @@ def add_root_args(parser: ArgumentParser) -> ArgumentParser:
         "--root_name",
         type=str,
         default=ROGUE_ROOT_NAME,
-        help=f"Name of the device tree root node, also used as the ZMQ path prefix (default: '{ROGUE_ROOT_NAME}').",
+        help=(
+            "Name of the device tree root node, also used as the ZMQ path "
+            f"prefix (default: '{ROGUE_ROOT_NAME}')."
+        ),
     )
     group.add_argument(
         "--root_timeout",
         type=float,
         default=ROGUE_TIMEOUT,
-        help=f"Maximum time in seconds to wait for a device communication response (default: {ROGUE_TIMEOUT:.2f}).",
+        help=(
+            "Maximum time in seconds to wait for a device communication "
+            f"response (default: {ROGUE_TIMEOUT:.2f})."
+        ),
     )
 
     return parser
@@ -141,9 +212,8 @@ class IOCArgs(Namespace):
     ioc_print_pv_names: bool
 
 
-_IOC_DESCRIPTION = """
-Configuration of the EPICS SoftIOC, including its PV namespace and startup output.
-"""
+_IOC_DESCRIPTION = """Configuration of the EPICS SoftIOC, including its PV
+namespace and startup output."""
 
 
 def add_ioc_args(parser: ArgumentParser) -> ArgumentParser:
@@ -154,13 +224,19 @@ def add_ioc_args(parser: ArgumentParser) -> ArgumentParser:
         "--ioc_prefix",
         type=str,
         default=IOC_PREFIX,
-        help=f"Prefix applied to all EPICS process variable names (default: '{IOC_PREFIX}').",
+        help=(
+            "Prefix applied to all EPICS process variable names "
+            f"(default: '{IOC_PREFIX}')."
+        ),
     )
     group.add_argument(
         "--ioc_print_pv_names",
         type=validate_bool,
         default=IOC_PRINT_PV_NAMES,
-        help=f"Print all registered EPICS PV names during IOC startup (default: {IOC_PRINT_PV_NAMES}).",
+        help=(
+            "Print all registered EPICS PV names during IOC startup "
+            f"(default: {IOC_PRINT_PV_NAMES})."
+        ),
     )
     return parser
 
@@ -175,8 +251,9 @@ class AbortDumpArgs(Namespace):
 
 _FILE_EXTENSION = "yaml.xz_crc64" if DUMP_FILE_COMPRESSED else "yaml"
 
-_ABORT_DUMP_DESCRIPTION: Final[str] = f"""
-Configuration of the beam abort dump files.
+_ABORT_DUMP_DESCRIPTION: Final[
+    str
+] = f"""Configuration of the beam abort dump files.
 
 Each dump is written as a YAML file containing the abort data.
 The filename consists of the configured prefix, a timestamp, and the
@@ -185,7 +262,7 @@ file extension. Compression uses XZ with CRC64 when enabled.
 Example filename:
   {DUMP_PREFIX}_{datetime.now(tz=DUMP_FILE_TIMEZONE).strftime(DUMP_FILE_DATE_FORMAT)}.{_FILE_EXTENSION}
 
-Default output directory: {DUMP_DIRECTORY}
+Default output directory: {DUMP_DIRECTORY!s}
 """
 
 
