@@ -24,7 +24,9 @@ from ._unpacker import (
 _UNPACK_UINT32: Final[UnpackProtocol[int]] = UnpackInt(unsigned=True, bits=32)
 """Unsigned 32-bit integer unpacker."""
 
-_UNPACK_TRG_DELAY: Final[UnpackProtocol[int]] = UnpackInt(unsigned=True, bits=32, lower=2)
+_UNPACK_TRG_DELAY: Final[UnpackProtocol[int]] = UnpackInt(
+    unsigned=True, bits=32, lower=2
+)
 
 _UNPACK_UINT16: Final[UnpackProtocol[int]] = UnpackInt(unsigned=True, bits=16)
 """Unsigned 16-bit integer unpacker."""
@@ -153,6 +155,14 @@ TRIGGER_DIRECTION_REGISTER: Final[Register[TriggerDirection]] = Register(
 )
 """Register defining the trigger direction."""
 
+ENABLE_TRIGGER_OUTPUT_REGISTER: Register[Enabled] = Register(
+    access=Access.RW,
+    path="TriggerOutEn",
+    unpacker=_UNPACK_ENABLED_ENUM,
+)
+
+"""Register enabling the trigger output."""
+
 
 @dataclass(slots=True, frozen=True)
 class ThresholdTriggerRegisters(ReadWriteDeviceRegister):
@@ -179,6 +189,9 @@ class ThresholdTriggerRegisters(ReadWriteDeviceRegister):
 
     trigger_direction: Register[TriggerDirection] = TRIGGER_DIRECTION_REGISTER
     """Trigger direction."""
+
+    enable_trigger_output: Register[Enabled] = ENABLE_TRIGGER_OUTPUT_REGISTER
+    """Enables the trigger output"""
 
     @staticmethod
     def with_parent_path(parent: str) -> "ThresholdTriggerRegisters":
@@ -264,30 +277,6 @@ class TimeOverThresholdTriggerRegisters(ThresholdTriggerRegisters):
 # Trigger Control Registers
 ###############################################################################
 
-ENABLE_THRESHOLD_REGISTER: Register[Enabled] = Register(
-    access=Access.RW,
-    path="ThrEn",
-    unpacker=_UNPACK_ENABLED_ENUM,
-)
-
-ENABLE_TIME_OVER_THRESHOLD_REGISTER: Register[Enabled] = Register(
-    access=Access.RW,
-    path="TotEn",
-    unpacker=_UNPACK_ENABLED_ENUM,
-)
-
-ENABLE_CHANNEL_0_REGISTER: Register[Enabled] = Register(
-    access=Access.RW,
-    path="Ch0En",
-    unpacker=_UNPACK_ENABLED_ENUM,
-)
-
-ENABLE_CHANNEL_1_REGISTER: Register[Enabled] = Register(
-    access=Access.RW,
-    path="Ch1En",
-    unpacker=_UNPACK_ENABLED_ENUM,
-)
-
 TRIGGER_DELAY_REGISTER: Register[int] = Register(
     access=Access.RW,
     path="TrigDly",
@@ -297,13 +286,6 @@ TRIGGER_DELAY_REGISTER: Register[int] = Register(
 
 @dataclass(slots=True, frozen=True)
 class TriggerControlRegisters(ReadWriteDeviceRegister):
-    enable_threshold: Register[Enabled] = ENABLE_THRESHOLD_REGISTER
-    enable_time_over_threshold: Register[Enabled] = (
-        ENABLE_TIME_OVER_THRESHOLD_REGISTER
-    )
-    enable_channel_0: Register[Enabled] = ENABLE_CHANNEL_0_REGISTER
-    enable_channel_1: Register[Enabled] = ENABLE_CHANNEL_1_REGISTER
-
     trigger_delay: Register[int] = TRIGGER_DELAY_REGISTER
 
     @staticmethod

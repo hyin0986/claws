@@ -99,6 +99,7 @@ class ThresholdTriggerPVs:
     arm: ProcessDeviceSupportOut
     keep_arming: ProcessDeviceSupportOut
     trigger_direction: ProcessDeviceSupportOut
+    enable_trigger_output: ProcessDeviceSupportOut
 
     @staticmethod
     def with_prefix(
@@ -134,6 +135,11 @@ class ThresholdTriggerPVs:
                 *enum_options(TriggerDirection),
                 validate=validate,
             ),
+            enable_trigger_output=builder.mbbOut(
+                f"{prefix}:ENABLE",
+                *enum_options(TriggerDirection),
+                validate=validate,
+            ),
         )
 
     def set(
@@ -147,6 +153,9 @@ class ThresholdTriggerPVs:
         self.arm.set(cfg.arm, process=process)
         self.keep_arming.set(cfg.keep_rearming, process=process)
         self.trigger_direction.set(cfg.trigger_direction, process=process)
+        self.enable_trigger_output.set(
+            cfg.enable_trigger_output, process=process
+        )
 
     def to_cfg(self) -> ThresholdTriggerCfg:
         return ThresholdTriggerCfg(
@@ -156,6 +165,7 @@ class ThresholdTriggerPVs:
             arm=Enabled(self.arm.get()),
             keep_rearming=Enabled(self.keep_arming.get()),
             trigger_direction=TriggerDirection(self.trigger_direction.get()),
+            enable_trigger_output=Enabled(self.enable_trigger_output.get()),
         )
 
     def to_sub(
@@ -185,6 +195,9 @@ class ThresholdTriggerPVs:
             ),
             registers.trigger_direction: EnableWriteWrapper.with_write_access(
                 access, SubIntEnum(self.trigger_direction)
+            ),
+            registers.enable_trigger_output: EnableWriteWrapper.with_write_access(
+                access, SubIntEnum[Enabled](self.enable_trigger_output)
             ),
         }
 
@@ -249,10 +262,6 @@ class TimeOverThresholdTriggerPVs(ThresholdTriggerPVs):
 
 @dataclass(slots=True)
 class TriggerControlPVs:
-    enable_threshold: ProcessDeviceSupportOut
-    enable_time_over_threshold: ProcessDeviceSupportOut
-    enable_channel_0: ProcessDeviceSupportOut
-    enable_channel_1: ProcessDeviceSupportOut
     trigger_delay: ProcessDeviceSupportOut
 
     @staticmethod
@@ -261,30 +270,6 @@ class TriggerControlPVs:
     ) -> "TriggerControlPVs":
         validate = access.validate_write if access is not None else None
         return TriggerControlPVs(
-            enable_threshold=builder.mbbOut(
-                f"{prefix}:ENTHR",
-                *enum_options(Enabled),
-                initial_value=Enabled.ENABLED,
-                validate=validate,
-            ),
-            enable_time_over_threshold=builder.mbbOut(
-                f"{prefix}:ENTOT",
-                *enum_options(Enabled),
-                initial_value=Enabled.ENABLED,
-                validate=validate,
-            ),
-            enable_channel_0=builder.mbbOut(
-                f"{prefix}:ENCH0",
-                *enum_options(Enabled),
-                initial_value=Enabled.ENABLED,
-                validate=validate,
-            ),
-            enable_channel_1=builder.mbbOut(
-                f"{prefix}:ENCH1",
-                *enum_options(Enabled),
-                initial_value=Enabled.ENABLED,
-                validate=validate,
-            ),
             trigger_delay=builder.longOut(
                 f"{prefix}:TRG_DLY",
                 EGU="clock cycles",
@@ -296,22 +281,10 @@ class TriggerControlPVs:
         )
 
     def set(self, cfg: TriggerControlCfg, process: bool = False) -> None:
-        self.enable_channel_0.set(cfg.enable_channel_0, process=process)
-        self.enable_channel_1.set(cfg.enable_channel_1, process=process)
-        self.enable_threshold.set(cfg.enable_threshold, process=process)
-        self.enable_time_over_threshold.set(
-            cfg.enable_time_over_threshold, process=process
-        )
         self.trigger_delay.set(cfg.trigger_delay, process=process)
 
     def to_cfg(self) -> TriggerControlCfg:
         return TriggerControlCfg(
-            enable_threshold=Enabled(self.enable_threshold.get()),
-            enable_time_over_threshold=Enabled(
-                self.enable_time_over_threshold.get()
-            ),
-            enable_channel_0=Enabled(self.enable_channel_0.get()),
-            enable_channel_1=Enabled(self.enable_channel_1.get()),
             trigger_delay=self.trigger_delay.get(),
         )
 
@@ -324,18 +297,6 @@ class TriggerControlPVs:
         SubscriptionProtocol[int | IntEnum | str] | SubscriptionProtocol[int],
     ]:
         return {
-            registers.enable_threshold: EnableWriteWrapper.with_write_access(
-                access, SubIntEnum[Enabled](self.enable_threshold)
-            ),
-            registers.enable_time_over_threshold: EnableWriteWrapper.with_write_access(
-                access, SubIntEnum[Enabled](self.enable_time_over_threshold)
-            ),
-            registers.enable_channel_0: EnableWriteWrapper.with_write_access(
-                access, SubIntEnum[Enabled](self.enable_channel_0)
-            ),
-            registers.enable_channel_1: EnableWriteWrapper.with_write_access(
-                access, SubIntEnum[Enabled](self.enable_channel_1)
-            ),
             registers.trigger_delay: EnableWriteWrapper.with_write_access(
                 access, SubInt(self.trigger_delay)
             ),

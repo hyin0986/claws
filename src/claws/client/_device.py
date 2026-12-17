@@ -186,9 +186,7 @@ async def _write_trigger_control(
     await _write_helper(
         client, registers.enable_channel_1, cfg.enable_channel_1
     )
-    await _write_helper(
-        client, registers.trigger_delay, cfg.trigger_delay
-    )
+    await _write_helper(client, registers.trigger_delay, cfg.trigger_delay)
 
 
 def _assert_adc_in_range(adc: int, adcs: int) -> None:
