@@ -3,16 +3,8 @@ requires = ["setuptools[core]", "setuptools-scm"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools_scm]
-# Versioning:
-#
-# Create an annotated release tag using:
-#   git tag -a v1.2.3 -m "Release v1.2.3"
-#
-# Git tag 'v1.2.3' (release) -> version '1.2.3'
-# [X] commits after tag 'v1.2.3' -> version '1.2.3.dev[X]'
-# Example: 5 commits after 'v1.2.3' -> version '1.2.3.dev5'
-version_scheme = "guess-next-dev"
-local_scheme = "no-local-version"
+# version_scheme = "guess-next-dev"
+# local_scheme = "no-local-version"
 
 [project]
 name = "claws"
