@@ -107,7 +107,7 @@ def add_zmq_client_args(parser: ArgumentParser) -> ArgumentParser:
     )
 
     group.add_argument(
-        "--device_live_tick_timeout",
+        "--zmq_sub_live_tick_timeout",
         type=validate_time_delta,
         default=ZMQ_SUB_LIVE_TICK_TIMEOUT,
         help=(
