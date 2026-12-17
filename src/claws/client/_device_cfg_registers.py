@@ -1,4 +1,4 @@
-"""PyRogue trigger register definitions.
+"""PyRogue configuration register definitions.
 
 Defines register configurations for device read/write control, threshold
 triggers, and time-over-threshold triggers.

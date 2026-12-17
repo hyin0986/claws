@@ -10,14 +10,15 @@ from ._trigger_cfg import (
     TimeOverThresholdTriggerCfg,
     TriggerControlCfg,
 )
+from ._versions import Versions
 
 
 @dataclass(slots=True)
 class AbortDump:
-    sw_version: str = field(default=VERSION, kw_only=True)
+    versions: Versions = field(default_factory=Versions)
     trigger_ctrl: TriggerControlCfg = field(default_factory=TriggerControlCfg)
     threshold_cfgs: list[ThresholdTriggerCfg] = field(default_factory=list)
     time_over_threshold_cfgs: list[TimeOverThresholdTriggerCfg] = field(
         default_factory=list
     )
-    waveforms: list[npt.NDArray[np.int16]] = field(default_factory=list)
+    waveforms: list[npt.NDArray[np.uint16]] = field(default_factory=list)

@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 from claws.client._device import Device
 from claws.data._abort_dump import AbortDump
 from claws.data._fsm_cfg import FSMCfg, PVs
+from claws.data._versions import Versions
 from claws.definitions import StateEnum
 from claws.errors import AsyncRogueClientError, OutputError
 
@@ -108,7 +109,7 @@ class StateReady:
         return self
 
 
-async def _dump_waveform(cfg: FSMCfg) -> None:
+async def _dump_waveform(cfg: FSMCfg, versions: Versions) -> None:
     """Write an abort dump after all waveform subscriptions are updated.
 
     An abort dump contains the current trigger configuration and the
@@ -120,6 +121,8 @@ async def _dump_waveform(cfg: FSMCfg) -> None:
     cfg : FSMCfg
         Shared FSM configuration providing waveform subscriptions, PVs,
         and the output interface.
+    version: Versions
+        Version identifies of Rogue, FPGA and slow control software
 
     Raises
     ------
@@ -137,7 +140,9 @@ async def _dump_waveform(cfg: FSMCfg) -> None:
 
     waveforms = [sub.get_waveform() for sub in cfg.waveform_subs]
     assert any(waveform is not None for waveform in waveforms)
+
     abort = AbortDump(
+        versions=versions,
         trigger_ctrl=trg_ctrl,
         threshold_cfgs=thr_cfgs,
         time_over_threshold_cfgs=tot_cfg,
@@ -156,8 +161,9 @@ async def _dump_waveform(cfg: FSMCfg) -> None:
 class StateRunning:
     _state_enum = StateEnum.RUNNING
 
-    def __init__(self, cfg: FSMCfg) -> None:
+    def __init__(self, cfg: FSMCfg, versions: Versions) -> None:
         self._cfg = cfg
+        self._versions = versions
 
     def get_enum(self) -> StateEnum:
         return self._state_enum
@@ -167,7 +173,7 @@ class StateRunning:
 
     async def run(self) -> Self | StateError:
         try:
-            await _dump_waveform(self._cfg)
+            await _dump_waveform(self._cfg, self._versions)
         except OutputError:
             _LOG.exception("Failed to write abort dump!")
             return StateError(cfg=self._cfg)
@@ -334,6 +340,7 @@ class StateStarting:
             :class:`StateError` is returned.
         """
         self._cfg.enable_cfg_write_access.enable_writes(False)
+
         try:
             await _read_pv_update_device(
                 self._cfg.pvs, self._cfg.clients.device
@@ -341,9 +348,16 @@ class StateStarting:
         except AsyncRogueClientError:
             _LOG.exception("Failed to configure device!")
             return StateError(self._cfg)
+
+        try:
+            versions = await self._cfg.clients.device.get_versions()
+        except AsyncRogueClientError:
+            _LOG.exception("Failed to read version identifiers.")
+            return StateError(self._cfg)
+
         for sub in self._cfg.waveform_subs:
             sub.clear_update()
-        return StateRunning(self._cfg)
+        return StateRunning(self._cfg, versions)
 
 
 class StateStopping:

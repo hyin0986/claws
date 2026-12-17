@@ -18,6 +18,7 @@ from claws.data._trigger_cfg import (
     TriggerControlCfg,
     TriggerDirection,
 )
+from claws.data._versions import Versions
 
 from ..data._pr_node import ArrayLeafNode, EnumLeafNode, LeafNode
 
@@ -191,6 +192,7 @@ REPRESENTER_MAP: Final[
     AbortDump: _represent_dataclass,
     Enabled: _represent_int_enum,
     TriggerDirection: _represent_int_enum,
+    Versions: _represent_dataclass,
 }
 """Mapping custom yaml representation based on the type."""
 
@@ -209,6 +211,7 @@ CONSTRUCTOR_MAP: Final[
     AbortDump: _construct_dataclass(AbortDump),
     Enabled: _construct_int_enum(Enabled),
     TriggerDirection: _construct_int_enum(TriggerDirection),
+    Versions: _construct_dataclass(Versions),
 }
 """Mapping custom yaml construction based on the given type."""
 
