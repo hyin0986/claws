@@ -63,3 +63,4 @@ class TimeOverThresholdTriggerCfg(ThresholdTriggerCfg):
 @dataclass(slots=True, frozen=True)
 class TriggerControlCfg:
     trigger_delay: int = 2
+    """trigger delay in clock cycles"""

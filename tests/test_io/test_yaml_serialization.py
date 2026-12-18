@@ -14,6 +14,7 @@ from claws.data._versions import Versions
 from claws.definitions import DEVICE_MAX_BUFFER_SIZE
 from claws.io import YAMLDeserializer, YAMLSerializer
 
+
 def _gen_waveform_uniform_random():
     return np.random.randint(
                 low=np.iinfo(np.int16).min,

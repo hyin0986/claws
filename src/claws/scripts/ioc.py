@@ -78,6 +78,7 @@ async def _initialize(
     device = Device(
         prefix=root_cfg.name,
         client=AsyncRogueREQClient(zmq_cfg),
+        adcs=zmq_cfg.adcs,
     )
     # configuration
     trigger_registers = device.trigger_registers

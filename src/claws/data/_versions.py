@@ -1,17 +1,22 @@
+"""Software and firmware version information."""
+
 from dataclasses import dataclass, field
+
 from claws import __version__ as VERSION
 
 
 @dataclass(frozen=True, slots=True)
 class Versions:
+    """FPGA, Rogue, and slow-control software version information."""
+
     fpga_version: int = 0x0
-    """FPGA version as int"""
+    """FPGA firmware version as an integer."""
 
     fpga_commit_sha: str = ""
-    """FPGA short git commit sha"""
+    """Short Git commit SHA of the FPGA firmware."""
 
     rogue_version: str = ""
-    """Rogue version"""
+    """Rogue software version."""
 
     sc_version: str = field(default=VERSION, kw_only=True, repr=True)
-    """Slow control version"""
+    """CLAWS slow-control software version, default :data:`~claws.VERSION`."""

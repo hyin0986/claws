@@ -6,15 +6,14 @@ NumPy arrays, and device read/write requests.
 
 import pickle
 from enum import IntEnum, IntFlag, StrEnum, unique
-from typing import Protocol, cast
 from logging import getLogger
+from typing import Protocol, cast
 
 import numpy as np
 import numpy.typing as npt
 
-from claws.errors import UnpackerError
 from claws.definitions import EPICS_STRING_SIZE
-
+from claws.errors import UnpackerError
 
 _LOG = getLogger(__name__)
 
@@ -480,39 +479,119 @@ class UnpackReadWriteRequest:
 
 
 class UnpackFloat:
+    """Unpacker for floating-point register values."""
+
     __slots__: list[str] = []
 
     def pack(self, path: str, cmd: Command, value: float) -> bytes:
+        """Serialize a floating-point register write request.
+
+        Parameters
+        ----------
+        path : str
+            PyRogue device tree path.
+        cmd : Command
+            Register operation command.
+        value : float
+            Floating-point value to serialize.
+
+        Returns
+        -------
+        bytes
+            Serialized register request.
+        """
         return _pack_no_conversion(path, cmd, value)
 
     def unpack(self, response: bytes) -> float:
+        """Deserialize a floating-point register response.
+
+        Parameters
+        ----------
+        response : bytes
+            Pickled floating-point response.
+
+        Returns
+        -------
+        float
+            Deserialized floating-point value.
+
+        Raises
+        ------
+        UnpackerError
+            If the server returned an exception or the response
+            has an unexpected type.
+        """
         unpacked = _pickle_load(response, float)
         return unpacked
 
 
 class UnpackString:
+    """Unpacker for string register values."""
+
     __slots__: list[str] = ["_size"]
 
     def __init__(self, size: int = EPICS_STRING_SIZE) -> None:
+        """Initialize the string unpacker.
+
+        Parameters
+        ----------
+        size : int, default=:const:`~claws.definitions.EPICS_STRING_SIZE`
+            Maximum string length.
+        """
         self._size = size
 
     def pack(self, path: str, cmd: Command, value: str) -> bytes:
-        if len(value) > EPICS_STRING_SIZE:
+        """Serialize a string register write request.
+
+        Parameters
+        ----------
+        path : str
+            PyRogue device tree path.
+        cmd : Command
+            Register operation command.
+        value : str
+            String value to serialize.
+
+        Returns
+        -------
+        bytes
+            Serialized register request.
+        """
+        if len(value) > self._size:
             _LOG.warning(
-                f"Given string '{value}' is longer then {EPICS_STRING_SIZE}! "
-                f"The string will be cut off at {EPICS_STRING_SIZE} chars!"
+                f"Given string '{value}' is longer then {self._size}! "
+                f"The string will be cut off at {self._size} chars!"
             )
             return _pack_no_conversion(
-                path, cmd, str(value[:EPICS_STRING_SIZE])
+                path, cmd, str(value[:self._size])
             )
         return _pack_no_conversion(path, cmd, value)
 
     def unpack(self, response: bytes) -> str:
+        """Deserialize and validate a string register response.
+
+        Parameters
+        ----------
+        response : bytes
+            Pickled string response.
+
+        Returns
+        -------
+        str
+            Deserialized string, truncated to the expected number of
+            characters if necessary.
+
+        Raises
+        ------
+        UnpackerError
+            If the server returned an exception or the response
+            has an unexpected type.
+        """
         unpacked = _pickle_load(response, str)
-        if len(unpacked) > EPICS_STRING_SIZE:
+        if len(unpacked) > self._size:
             _LOG.warning(
-                f"Unpacked string '{unpacked}' is longer then {EPICS_STRING_SIZE}! "
-                f"The string will be cut off at {EPICS_STRING_SIZE} chars!"
+                f"Unpacked string '{unpacked}' is longer then {self._size}! "
+                f"The string will be cut off at {self._size} chars!"
             )
-            return str(unpacked[:EPICS_STRING_SIZE])
+            return str(unpacked[:self._size])
         return unpacked

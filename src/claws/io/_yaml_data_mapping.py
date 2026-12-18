@@ -1,3 +1,10 @@
+"""YAML serialization support for CLAWS data types.
+
+Defines custom YAML representers and constructors for NumPy arrays,
+dataclasses, and integer enums. Provides safe loader and dumper classes
+with support for CLAWS-specific YAML type tags.
+"""
+
 import base64
 import copy
 import lzma
@@ -18,58 +25,43 @@ from claws.data._trigger_cfg import (
     TriggerControlCfg,
     TriggerDirection,
 )
+from claws.data._pr_node import ArrayLeafNode, EnumLeafNode, LeafNode
 from claws.data._versions import Versions
 
-from ..data._pr_node import ArrayLeafNode, EnumLeafNode, LeafNode
-
-LZMA_FORMAT: Final[int] = lzma.FORMAT_XZ
-_CRC_CHECK: Final[int] = lzma.CHECK_CRC64
-_PRESET: Final[int] = 2
-_TYPE_TAG_PREFIX: Final[str] = "!claws"
+from ._definitions import TYPE_TAG_PREFIX
 
 
 def _type_tag_generator(cls: type) -> str:
-    """Generates a custom type tag in the yaml file.
+    """Generate a CLAWS-specific YAML type tag.
 
-    The type tag consist of:
+    The tag contains the module and qualified class name.
 
-    .. code::
-
-        "!diamond.[type name of cls]"
-
-    Parameters
-    ----------
-    cls : Type
-        type to be dumped
-
-    Returns
-    -------
-    str
-        diamond specific type tag.
+    Examples
+    --------
+    ``!claws.claws.data._abort_dump.AbortDump``
     """
-    return f"{_TYPE_TAG_PREFIX}.{cls.__name__}"
+    return f"{TYPE_TAG_PREFIX}.{cls.__module__}.{cls.__qualname__}"
 
 
 def _represent_numpy_array(
     dumper: "CLAWSCSafeDumper", data: npt.NDArray[np.generic]
 ) -> yaml.MappingNode:
-    """Represents numpy NDArray as yaml entry.
+    """Represent a NumPy array as a YAML mapping.
 
-    - shape: matrix dimension
-    - dtype: how to binary format, ie small endian, primitive type and word size
-    - data: data in base64
+    The mapping contains the array shape, dtype, and base64-encoded binary
+    data.
 
     Parameters
     ----------
-    dumper : Dumper
-        yaml dumper interface/handle
-    data : npt.NDArray
-        data to be dumped.
+    dumper : CLAWSCSafeDumper
+        YAML dumper used to create the mapping node.
+    data : npt.NDArray[np.generic]
+        NumPy array to represent.
 
     Returns
     -------
     yaml.MappingNode
-        the representation in abstract yaml DOM.
+        YAML mapping node containing the array metadata and data.
     """
     binary_data = base64.b64encode(data.tobytes()).decode("ascii")
     metadata = {
@@ -83,19 +75,19 @@ def _represent_numpy_array(
 def _construct_numpy_array(
     loader: "CLAWSCSafeLoader", node: yaml.Node
 ) -> npt.NDArray[np.generic]:
-    """Defines how the numpy array is constructed from a yaml entry.
+    """Construct a NumPy array from a YAML mapping.
 
     Parameters
     ----------
-    loader : Loader
-        yaml loader interface/handle
-    node : yaml.MappingNode
-        the representation in abstract yaml DOM, containing numpy array.
+    loader : CLAWSCSafeLoader
+        YAML loader used to construct the mapping.
+    node : yaml.Node
+        YAML mapping node containing the array metadata and data.
 
     Returns
     -------
-    npt.NDArray
-        reconstructed numpy array
+    npt.NDArray[np.generic]
+        Reconstructed NumPy array.
     """
     assert isinstance(node, yaml.MappingNode)
     metadata = loader.construct_mapping(node)
@@ -108,6 +100,20 @@ def _construct_numpy_array(
 def _represent_int_enum(
     dumper: "CLAWSCSafeDumper", data: IntEnum
 ) -> yaml.ScalarNode:
+    """Represent an integer enum as a YAML scalar.
+
+    Parameters
+    ----------
+    dumper : CLAWSCSafeDumper
+        YAML dumper used to create the scalar node.
+    data : IntEnum
+        Enum value to represent.
+
+    Returns
+    -------
+    yaml.ScalarNode
+        YAML scalar node containing the integer enum value.
+    """
     return dumper.represent_scalar(
         _type_tag_generator(type(data)),
         str(data.value),
@@ -117,8 +123,34 @@ def _represent_int_enum(
 def _construct_int_enum(
     cls: type[IntEnum],
 ) -> Callable[["CLAWSCSafeLoader", yaml.Node], IntEnum]:
+    """Create a YAML constructor for an integer enum type.
+
+    Parameters
+    ----------
+    cls : type[IntEnum]
+        Enum class to reconstruct.
+
+    Returns
+    -------
+    Callable[[CLAWSCSafeLoader, yaml.Node], IntEnum]
+        Constructor that converts a YAML scalar into an instance of ``cls``.
+    """
 
     def constructor(loader: "CLAWSCSafeLoader", node: yaml.Node) -> IntEnum:
+        """Construct an integer enum from a YAML scalar.
+
+        Parameters
+        ----------
+        loader : CLAWSCSafeLoader
+            YAML loader used to construct the scalar.
+        node : yaml.Node
+            YAML scalar node containing the enum value.
+
+        Returns
+        -------
+        IntEnum
+            Reconstructed enum instance.
+        """
         assert isinstance(node, yaml.ScalarNode)
         value = loader.construct_scalar(node)
         return cls(int(value))
@@ -129,19 +161,21 @@ def _construct_int_enum(
 def _represent_dataclass(
     dumper: "CLAWSCSafeDumper", data: Any
 ) -> yaml.MappingNode:
-    """Defines how to dump a dataclass object.
+    """Represent a dataclass instance as a YAML mapping.
+
+    Each dataclass field is represented by its name and corresponding value.
 
     Parameters
     ----------
-    dumper : Dumper
-        yaml dumper interface/handle
+    dumper : CLAWSCSafeDumper
+        YAML dumper used to create the mapping node.
     data : Any
-        Must be an instance of dataclass!
+        Dataclass instance to represent.
 
     Returns
     -------
     yaml.MappingNode
-        the representation in abstract yaml DOM.
+        YAML mapping node containing the dataclass fields.
     """
     assert is_dataclass(data)
     field_dict = {
@@ -155,21 +189,35 @@ def _represent_dataclass(
 def _construct_dataclass(
     cls: type,
 ) -> Callable[["CLAWSCSafeLoader", yaml.Node], Any]:
-    """Returns a function that dumps reconstructs the dataclass from yaml.
+    """Create a YAML constructor for a dataclass type.
 
     Parameters
     ----------
-    cls : Type
-        Type to be reconstructed.
+    cls : type
+        Dataclass type to reconstruct.
 
     Returns
     -------
-    Callable[[Loader, yaml.MappingNode], Any]
-        function constructing the given cls based on the yaml entry.
+    Callable[[CLAWSCSafeLoader, yaml.Node], Any]
+        Constructor that creates an instance of ``cls`` from a YAML mapping.
     """
     assert is_dataclass(cls)
 
     def constructor(loader: "CLAWSCSafeLoader", node: yaml.Node) -> Any:
+        """Construct a dataclass instance from a YAML mapping.
+
+        Parameters
+        ----------
+        loader : CLAWSCSafeLoader
+            YAML loader used to construct the mapping.
+        node : yaml.Node
+            YAML mapping node containing the dataclass fields.
+
+        Returns
+        -------
+        Any
+            Reconstructed dataclass instance.
+        """
         assert isinstance(node, yaml.MappingNode)
         data = loader.construct_mapping(node)
         for field in fields(cls):
@@ -194,7 +242,7 @@ REPRESENTER_MAP: Final[
     TriggerDirection: _represent_int_enum,
     Versions: _represent_dataclass,
 }
-"""Mapping custom yaml representation based on the type."""
+"""Mapping of Python types to their YAML representer functions."""
 
 CONSTRUCTOR_MAP: Final[
     dict[type, Callable[["CLAWSCSafeLoader", yaml.Node], Any]]
@@ -213,22 +261,40 @@ CONSTRUCTOR_MAP: Final[
     TriggerDirection: _construct_int_enum(TriggerDirection),
     Versions: _construct_dataclass(Versions),
 }
-"""Mapping custom yaml construction based on the given type."""
+"""Mapping of Python types to their YAML constructor functions."""
 
 
 def _register_representer(dumper: type["CLAWSCSafeDumper"]) -> None:
-    """helper function to register the dumpers"""
+    """Register CLAWS-specific YAML representers.
+
+    Parameters
+    ----------
+    dumper : type[CLAWSCSafeDumper]
+        Dumper class on which to register the representers.
+    """
     for data_type, rep in REPRESENTER_MAP.items():
         dumper.add_representer(data_type, rep)
 
 
 def _register_constructor(loader: type["CLAWSCSafeLoader"]) -> None:
-    """helper function to construct diamond types from yaml"""
+    """Register CLAWS-specific YAML constructors.
+
+    Parameters
+    ----------
+    loader : type[CLAWSCSafeLoader]
+        Loader class on which to register the constructors.
+    """
     for data_type, constructor in CONSTRUCTOR_MAP.items():
         loader.add_constructor(_type_tag_generator(data_type), constructor)
 
 
 class CLAWSCSafeLoader(yaml.CSafeLoader):
+    """Safe YAML loader supporting CLAWS-specific data types.
+
+    Uses custom constructors to reconstruct registered NumPy arrays,
+    dataclasses, and integer enums.
+    """
+
     yaml_constructors = copy.deepcopy(yaml.CSafeLoader.yaml_constructors)
 
 
@@ -236,6 +302,12 @@ _register_constructor(CLAWSCSafeLoader)
 
 
 class CLAWSCSafeDumper(yaml.CSafeDumper):
+    """Safe YAML dumper supporting CLAWS-specific data types.
+
+    Uses custom representers to serialize registered NumPy arrays,
+    dataclasses, and integer enums.
+    """
+
     yaml_representers = copy.deepcopy(yaml.CSafeDumper.yaml_representers)
 
 
