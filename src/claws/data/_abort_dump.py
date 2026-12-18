@@ -3,8 +3,6 @@ from dataclasses import dataclass, field
 import numpy as np
 import numpy.typing as npt
 
-from claws import __version__ as VERSION
-
 from ._trigger_cfg import (
     ThresholdTriggerCfg,
     TimeOverThresholdTriggerCfg,

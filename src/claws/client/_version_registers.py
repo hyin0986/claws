@@ -1,5 +1,4 @@
 from dataclasses import dataclass, fields, replace
-from typing import Final
 
 from claws.definitions import EPICS_STRING_SIZE
 

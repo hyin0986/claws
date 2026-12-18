@@ -6,15 +6,14 @@ NumPy arrays, and device read/write requests.
 
 import pickle
 from enum import IntEnum, IntFlag, StrEnum, unique
-from typing import Protocol, cast
 from logging import getLogger
+from typing import Protocol, cast
 
 import numpy as np
 import numpy.typing as npt
 
-from claws.errors import UnpackerError
 from claws.definitions import EPICS_STRING_SIZE
-
+from claws.errors import UnpackerError
 
 _LOG = getLogger(__name__)
 
