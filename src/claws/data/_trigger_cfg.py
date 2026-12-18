@@ -6,13 +6,24 @@ from enum import IntEnum, unique
 
 @unique
 class Enabled(IntEnum):
-    """used to deal with UInt1 defintions"""
+    """used to deal with UInt1 definitions"""
 
     DISABLED = 0
     """typically at to false"""
 
     ENABLED = 1
     """boolean flag st to true"""
+
+
+@unique
+class SignalEdge(IntEnum):
+    """Signal edge"""
+
+    RISING = 0
+    """rising edge"""
+
+    FALLING = 1
+    """falling edge"""
 
 
 @unique

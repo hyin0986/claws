@@ -7,7 +7,7 @@ threshold triggers, time-over-threshold triggers, and trigger control.
 from dataclasses import dataclass
 from typing import Final
 
-from claws.data._trigger_cfg import Enabled, TriggerDirection
+from claws.data._trigger_cfg import Enabled, TriggerDirection, SignalEdge
 
 from ._register import Register
 from ._register_group import RegisterGroup
@@ -37,6 +37,11 @@ _UNPACK_ENABLED_ENUM: Final[UnpackProtocol[Enabled]] = UnpackIntEnum(
     enum_type=Enabled
 )
 """Enabled enum unpacker."""
+
+_UNPACK_SIGNAL_EDGE_ENUM: Final[UnpackProtocol[SignalEdge]] = UnpackIntEnum(
+    enum_type=SignalEdge
+)
+"""SignalEdge enum unpacker"""
 
 _UNPACK_TRIGGER_DIRECTION_ENUM: Final[UnpackProtocol[TriggerDirection]] = (
     UnpackIntEnum(enum_type=TriggerDirection)
@@ -211,3 +216,45 @@ class TriggerControlRegisters(ReadWriteDeviceRegister):
 
     trigger_delay: Register[int] = TRIGGER_DELAY_REGISTER
     """Trigger delay."""
+
+
+###############################################################################
+# Trigger Emulation Registers
+# The FW provides a separate set of registers to test new thresholds
+# w/o having an impact on the running system
+# The prefix will be ``SIM_``
+###############################################################################
+
+SIM_ENABLE_REGISTER: Final[Register[Enabled]] = Register(
+    access=Access.RW, path="Enable", unpacker=_UNPACK_ENABLED_ENUM
+)
+"""Enable test threshold counters"""
+
+SIM_ENABLE_EDGE_COUNT_REGISTER: Final[Register[Enabled]] = Register(
+    access=Access.RW, path="CountEdges", unpacker=_UNPACK_ENABLED_ENUM
+)
+"""Enable signal edge counts, the edge direction is set with :const:`~SIM_EDGE_DIRECTION_REGISTER`."""
+
+SIM_EDGE_DIRECTION_REGISTER: Final[Register[SignalEdge]] = Register(
+    access=Access.RW, path="EdgeDir", unpacker=_UNPACK_SIGNAL_EDGE_ENUM
+)
+"""Signal edge direction register"""
+
+SIM_CLEAR_COUNTER_REGISTER: Final[Register[Enabled]] = Register(
+    access=Access.WO, path="ClearCounts", unpacker=_UNPACK_ENABLED_ENUM
+)
+"""Clears Counters on Enabled.ENABLED"""
+
+
+@dataclass(slots=True, frozen=True)
+class SimThresholdCountersCfg(ReadWriteDeviceRegister):
+    """Test threshold control registers"""
+
+    enable: Register[Enabled] = SIM_ENABLE_REGISTER
+    """enable counting"""
+    enable_edge_count: Register[Enabled] = SIM_ENABLE_EDGE_COUNT_REGISTER
+    """count edges"""
+    trigger_edge: Register[SignalEdge] = SIM_EDGE_DIRECTION_REGISTER
+    """signal edge direction"""
+    clear_counters: Register[Enabled] = SIM_CLEAR_COUNTER_REGISTER
+    """clear counters"""
