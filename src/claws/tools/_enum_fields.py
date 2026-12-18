@@ -29,10 +29,11 @@ def enum_options[T: IntEnum](
     )
 
     severities = severity_map if severity_map is not None else {}
-    assert all(severity in _VALID_SEVERITIES for severity in severities.values()), (
-        f"Given severity map contains invalid severity, got: '{severity_map}'!"
-    )
+    assert all(
+        severity in _VALID_SEVERITIES for severity in severities.values()
+    ), f"Given severity map contains invalid severity, got: '{severity_map}'!"
 
     return tuple(
-        (entry.name, severities.get(entry, alarm.NO_ALARM)) for entry in entries
+        (entry.name, severities.get(entry, alarm.NO_ALARM))
+        for entry in entries
     )

@@ -8,6 +8,7 @@ from claws.data._trigger_cfg import (
     TimeOverThresholdTriggerCfg,
     TriggerControlCfg,
 )
+from claws.data._versions import Versions
 from claws.errors import AsyncRogueClientError
 
 from ._async_rogue_req_client import AsyncRogueREQClient
@@ -16,6 +17,7 @@ from ._device_cfg_registers import (
     TimeOverThresholdTriggerRegisters,
     TriggerControlRegisters,
 )
+from ._version_registers import VersionRegisters
 from ._register import Register
 
 _PREFIX_TRIGGER_CTRL: Final[str] = "Zynq7SoC.Application.AbortTrigs"
@@ -87,6 +89,9 @@ async def _read_threshold_trigger(
         trigger_direction=await _read_helper(
             client, registers.trigger_direction
         ),
+        enable_trigger_output=await _read_helper(
+            client, registers.enable_trigger_output
+        ),
     )
 
 
@@ -105,6 +110,7 @@ async def _read_time_over_threshold_trigger(
         keep_rearming=threshold.keep_rearming,
         arm=threshold.arm,
         trigger_direction=threshold.trigger_direction,
+        enable_trigger_output=threshold.enable_trigger_output,
         duration_threshold=duration_threshold,
     )
 
@@ -113,18 +119,6 @@ async def _read_trigger_control(
     client: AsyncRogueREQClient, registers: TriggerControlRegisters
 ) -> TriggerControlCfg:
     return TriggerControlCfg(
-        enable_threshold=await _read_helper(
-            client, registers.enable_threshold
-        ),
-        enable_time_over_threshold=await _read_helper(
-            client, registers.enable_time_over_threshold
-        ),
-        enable_channel_0=await _read_helper(
-            client, registers.enable_channel_0
-        ),
-        enable_channel_1=await _read_helper(
-            client, registers.enable_channel_1
-        ),
         trigger_delay=await _read_helper(client, registers.trigger_delay),
     )
 
@@ -172,23 +166,7 @@ async def _write_trigger_control(
     registers: TriggerControlRegisters,
     cfg: TriggerControlCfg,
 ) -> None:
-    await _write_helper(
-        client, registers.enable_threshold, cfg.enable_threshold
-    )
-    await _write_helper(
-        client,
-        registers.enable_time_over_threshold,
-        cfg.enable_time_over_threshold,
-    )
-    await _write_helper(
-        client, registers.enable_channel_0, cfg.enable_channel_0
-    )
-    await _write_helper(
-        client, registers.enable_channel_1, cfg.enable_channel_1
-    )
-    await _write_helper(
-        client, registers.trigger_delay, cfg.trigger_delay
-    )
+    await _write_helper(client, registers.trigger_delay, cfg.trigger_delay)
 
 
 def _assert_adc_in_range(adc: int, adcs: int) -> None:
@@ -197,10 +175,15 @@ def _assert_adc_in_range(adc: int, adcs: int) -> None:
     )
 
 
+def _generate_version_registers(prefix: str) -> VersionRegisters:
+    return VersionRegisters.with_parent_path(prefix)
+
+
 class Device:
     def __init__(self, prefix: str, client: AsyncRogueREQClient):
         self._client: AsyncRogueREQClient = client
         self._trigger_registers = _generate_trigger_registers(prefix, adcs=2)
+        self._version_registers = _generate_version_registers(prefix)
 
     async def __aenter__(self) -> Self:
         await self.connect()
@@ -267,6 +250,19 @@ class Device:
     async def set_trigger_control(self, cfg: TriggerControlCfg) -> None:
         return await _write_trigger_control(
             self._client, self._trigger_registers.control, cfg
+        )
+
+    async def get_versions(self) -> Versions:
+        return Versions(
+            fpga_version=await _read_helper(
+                self._client, self._version_registers.fpga_version
+            ),
+            fpga_commit_sha=await _read_helper(
+                self._client, self._version_registers.fpga_commit_sha
+            ),
+            rogue_version=await _read_helper(
+                self._client, self._version_registers.rogue_version
+            ),
         )
 
     @property

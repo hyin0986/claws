@@ -7,11 +7,16 @@ NumPy arrays, and device read/write requests.
 import pickle
 from enum import IntEnum, IntFlag, StrEnum, unique
 from typing import Protocol, cast
+from logging import getLogger
 
 import numpy as np
 import numpy.typing as npt
 
 from claws.errors import UnpackerError
+from claws.definitions import EPICS_STRING_SIZE
+
+
+_LOG = getLogger(__name__)
 
 
 @unique
@@ -482,4 +487,32 @@ class UnpackFloat:
 
     def unpack(self, response: bytes) -> float:
         unpacked = _pickle_load(response, float)
+        return unpacked
+
+
+class UnpackString:
+    __slots__: list[str] = ["_size"]
+
+    def __init__(self, size: int = EPICS_STRING_SIZE) -> None:
+        self._size = size
+
+    def pack(self, path: str, cmd: Command, value: str) -> bytes:
+        if len(value) > EPICS_STRING_SIZE:
+            _LOG.warning(
+                f"Given string '{value}' is longer then {EPICS_STRING_SIZE}! "
+                f"The string will be cut off at {EPICS_STRING_SIZE} chars!"
+            )
+            return _pack_no_conversion(
+                path, cmd, str(value[:EPICS_STRING_SIZE])
+            )
+        return _pack_no_conversion(path, cmd, value)
+
+    def unpack(self, response: bytes) -> str:
+        unpacked = _pickle_load(response, str)
+        if len(unpacked) > EPICS_STRING_SIZE:
+            _LOG.warning(
+                f"Unpacked string '{unpacked}' is longer then {EPICS_STRING_SIZE}! "
+                f"The string will be cut off at {EPICS_STRING_SIZE} chars!"
+            )
+            return str(unpacked[:EPICS_STRING_SIZE])
         return unpacked
