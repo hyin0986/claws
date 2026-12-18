@@ -113,7 +113,7 @@ def _create_request(cur_request: RequestEnum) -> Request[FSMCfg] | None:
 
 async def run_fsm(
     cfg: FSMCfg,
-    fsm_pvs: FSMPVs,
+    fsm_pvs: FSMPVs[StateEnum, RequestEnum],
     poll_timeout: timedelta = _FSM_POLL_CYCLE,
     exit_timeout: timedelta = _FSM_EXIT_TIMEOUT,
 ) -> None:

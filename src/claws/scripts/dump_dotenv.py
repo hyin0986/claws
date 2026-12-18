@@ -24,7 +24,7 @@ def _writable_file(arg: str) -> Path:
     return path
 
 
-def parse_args():
+def parse_args() -> _Args:
     parser = ArgumentParser(description="Dumps the default dotenv file.")
     parser.add_argument(
         "-o",
@@ -40,7 +40,7 @@ def parse_args():
     return parser.parse_args(namespace=_Args())
 
 
-def main():
+def main() -> None:
     args = parse_args()
 
     with DEFAULT_DOTENV_PATH.open("r") as file:

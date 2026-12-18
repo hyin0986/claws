@@ -62,6 +62,7 @@ class UnpackProtocol[ValueType](Protocol):
         ValueType
             Deserialized register value.
         """
+        ...
 
     def pack(self, path: str, cmd: Command, value: ValueType) -> bytes:
         """Serialize a register write request.
@@ -80,6 +81,7 @@ class UnpackProtocol[ValueType](Protocol):
         bytes
             Serialized register request.
         """
+        ...
 
 
 def _pickle_load[T](response: bytes, expected_type: type[T]) -> T:

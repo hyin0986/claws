@@ -25,7 +25,8 @@ from claws.data._pyrogue_cfgs import (
     RootCfg,
     ZMQClientCfg,
 )
-from claws.fsm._run_fsm import RequestEnum, StateEnum, run_fsm
+from claws.definitions import RequestEnum, StateEnum
+from claws.fsm._run_fsm import run_fsm
 from claws.io import Output
 from claws.ioc import (
     AbortDumpPVs,
@@ -71,7 +72,7 @@ async def _initialize(
     zmq_cfg: ZMQClientCfg,
     ioc_cfg: IOCCfg,
     dump_cfg: AbortDumpCfg,
-) -> tuple[FSMPVs, FSMCfg]:
+) -> tuple[FSMPVs[StateEnum, RequestEnum], FSMCfg]:
     enable_cfg_writes = EnableWriteAccess()  # configuration write access
     enable_cfg_writes.enable_writes(True)
 

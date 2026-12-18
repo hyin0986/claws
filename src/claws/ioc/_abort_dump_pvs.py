@@ -24,7 +24,7 @@ class AbortDumpPVs:
         adcs: int,
         downsampled_size: int,
         access: EnableWriteAccess | None = None,
-    ):
+    ) -> "AbortDumpPVs":
         validate = access.validate_write if access is not None else None
         buffers = [
             np.zeros(downsampled_size, dtype=np.uint16) for _ in range(adcs)

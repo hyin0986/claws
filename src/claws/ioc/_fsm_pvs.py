@@ -19,7 +19,7 @@ class FSMPVs[StateEnum: IntEnum, RequestEnum: IntEnum]:
         request_enum: type[RequestEnum],
         state_enum_severity_map: dict[StateEnum, int] | None = None,
         access: EnableWriteAccess | None = None,
-    ) -> "FSMPVs":
+    ) -> "FSMPVs[StateEnum, RequestEnum]":
         validate = access.validate_write if access is not None else None
         return FSMPVs(
             state=builder.mbbOut(
