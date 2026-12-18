@@ -13,7 +13,6 @@ from ._register import Register
 from ._register_group import RegisterGroup
 from ._unpacker import Access, UnpackInt, UnpackProtocol, UnpackString
 
-
 _SHORT_COMMIT_SHA_SIZE: Final[int] = 7
 
 _UNPACK_COMMIT_SHA: Final[UnpackProtocol[str]] = UnpackString(

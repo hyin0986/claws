@@ -7,7 +7,6 @@ with support for CLAWS-specific YAML type tags.
 
 import base64
 import copy
-import lzma
 from collections.abc import Callable
 from dataclasses import fields, is_dataclass
 from enum import IntEnum
@@ -18,6 +17,7 @@ import numpy.typing as npt
 import yaml
 
 from claws.data._abort_dump import AbortDump
+from claws.data._pr_node import ArrayLeafNode, EnumLeafNode, LeafNode
 from claws.data._trigger_cfg import (
     Enabled,
     ThresholdTriggerCfg,
@@ -25,7 +25,6 @@ from claws.data._trigger_cfg import (
     TriggerControlCfg,
     TriggerDirection,
 )
-from claws.data._pr_node import ArrayLeafNode, EnumLeafNode, LeafNode
 from claws.data._versions import Versions
 
 from ._definitions import TYPE_TAG_PREFIX

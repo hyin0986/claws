@@ -4,11 +4,10 @@ Generates timestamped output paths from the abort dump configuration and
 writes payloads to disk, optionally using the configured compressed extension.
 """
 
+import asyncio
 from datetime import UTC, datetime
 from logging import getLogger
 from pathlib import Path
-
-import asyncio
 
 from claws.data._pyrogue_cfgs import AbortDumpCfg
 from claws.errors import OutputError

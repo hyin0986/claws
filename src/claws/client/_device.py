@@ -19,8 +19,8 @@ from ._device_cfg_registers import (
     TimeOverThresholdTriggerRegisters,
     TriggerControlRegisters,
 )
-from ._version_registers import VersionRegisters
 from ._register import Register
+from ._version_registers import VersionRegisters
 
 _PREFIX_TRIGGER_CTRL: Final[str] = "Zynq7SoC.Application.AbortTrigs"
 

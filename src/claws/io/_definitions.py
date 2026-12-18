@@ -7,7 +7,6 @@ abort dump serializer and file output.
 import lzma
 from typing import Final
 
-
 LZMA_FORMAT: Final[int] = lzma.FORMAT_XZ
 """XZ container format."""
 
